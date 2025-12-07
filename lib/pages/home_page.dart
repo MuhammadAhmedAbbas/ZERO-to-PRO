@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../modules/tutorial/tutorial_categories_page.dart';
+import '../modules/progress/progress_screen.dart';
+import '../modules/challenges/challenges_screen.dart';
+import '../modules/profile/profile_screen.dart';
+import '../modules/settings/settings_screen.dart';
 
 class HomePage extends StatelessWidget {
   final String username;
@@ -118,25 +122,53 @@ class HomePage extends StatelessWidget {
                     icon: Icons.auto_graph,
                     title: "Progress",
                     subtitle: "Your stats",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ProgressScreen(),
+                        ),
+                      );
+                    },
                   ),
                   buildMenuButton(
                     icon: Icons.flag,
                     title: "Challenges",
                     subtitle: "Test yourself",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ChallengesScreen(),
+                        ),
+                      );
+                    },
                   ),
                   buildMenuButton(
                     icon: Icons.person,
                     title: "Profile",
                     subtitle: "Your account",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ProfileScreen(),
+                        ),
+                      );
+                    },
                   ),
                   buildMenuButton(
                     icon: Icons.settings,
                     title: "Settings",
                     subtitle: "Preferences",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SettingsScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

@@ -1,20 +1,77 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart'; // auto generated file
 import 'screens/AuthChoiceScreen.dart';
+import 'pages/home_page.dart';
+import 'services/auth_service.dart';
+import 'services/sync_service.dart';
 
-void main() {
-  runApp(const FootballApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(const MyApp());
 }
 
-class FootballApp extends StatelessWidget {
-  const FootballApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Football Training',
-      theme: ThemeData(primarySwatch: Colors.green),
-      home: const LandingPage(),
+      title: 'Football Training App',
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+        useMaterial3: true,
+      ),
+      home: const AuthWrapper(),
+    );
+  }
+}
+
+class AuthWrapper extends StatefulWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  State<AuthWrapper> createState() => _AuthWrapperState();
+}
+
+class _AuthWrapperState extends State<AuthWrapper> {
+  final AuthService _authService = AuthService();
+  final SyncService _syncService = SyncService();
+
+  @override
+  void initState() {
+    super.initState();
+    // Sync data when app starts if user is logged in
+    _syncService.autoSync();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: _authService.authStateChanges,
+      builder: (context, snapshot) {
+        // Show loading while checking auth state
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        // If user is logged in, show home page
+        if (snapshot.hasData && snapshot.data != null) {
+          final email = snapshot.data!.email ?? 'User';
+          // Sync data when user logs in
+          _syncService.autoSync();
+          return HomePage(username: email);
+        }
+
+        // If user is not logged in, show landing page
+        return const LandingPage();
+      },
     );
   }
 }

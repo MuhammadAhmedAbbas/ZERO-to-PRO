@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "353543970206",
+    "project_id": "zero-to-pro",
+    "storage_bucket": "zero-to-pro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:353543970206:android:33fd4312f5eb0ea6c8ca8f",
+        "android_client_info": {
+          "package_name": "com.example.football_application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjIKleK4OUVeOVej8ADdo-I7mVj0_STXE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:353543970206:android:c4c60b81a340ffb0c8ca8f",
+        "android_client_info": {
+          "package_name": "com.tech.zerotopro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjIKleK4OUVeOVej8ADdo-I7mVj0_STXE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
