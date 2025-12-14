@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart'; // auto generated file
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/AuthChoiceScreen.dart';
 import 'pages/home_page.dart';
 import 'services/auth_service.dart';
-import 'services/sync_service.dart';
+import 'services/sync_service.dart'; // Keep for now as AuthWrapper uses it, but logic needs check
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+Future<void> main() async {
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    print("DEBUG: Flutter Binding Initialized");
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // Initialize Supabase
+    print("DEBUG: Initializing Supabase...");
+    await Supabase.initialize(
+      url: 'https://jlfxkxgmzzezknooytqk.supabase.co',
+      anonKey: 'sb_publishable_HwyQ7d9DghgeO5BRIA_F0A_UQg4zDUo',
+    );
+    print("DEBUG: Supabase Initialized");
 
-  runApp(const MyApp());
+    runApp(const MyApp());
+    print("DEBUG: MyApp Running");
+  } catch (e, stack) {
+    print("CRITICAL ERROR during startup: $e");
+    print(stack);
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -22,10 +34,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Football Training App',
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-        useMaterial3: true,
-      ),
+      theme: ThemeData(primarySwatch: Colors.green, useMaterial3: true),
       home: const AuthWrapper(),
     );
   }
@@ -40,18 +49,15 @@ class AuthWrapper extends StatefulWidget {
 
 class _AuthWrapperState extends State<AuthWrapper> {
   final AuthService _authService = AuthService();
-  final SyncService _syncService = SyncService();
 
   @override
   void initState() {
     super.initState();
-    // Sync data when app starts if user is logged in
-    _syncService.autoSync();
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder(
+    return StreamBuilder<String?>(
       stream: _authService.authStateChanges,
       builder: (context, snapshot) {
         // Show loading while checking auth state
@@ -63,9 +69,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
         // If user is logged in, show home page
         if (snapshot.hasData && snapshot.data != null) {
-          final email = snapshot.data!.email ?? 'User';
-          // Sync data when user logs in
-          _syncService.autoSync();
+          final email = _authService.currentUserEmail ?? 'User';
           return HomePage(username: email);
         }
 

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'profile_model.dart';
 import 'profile_service.dart';
 import 'edit_profile_screen.dart';
+import 'activity_log_page.dart';
 import '../../screens/AuthChoiceScreen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -375,13 +376,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: Icons.history,
           label: 'Activity Log',
           onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Activity Log coming soon!',
-                  style: GoogleFonts.poppins(),
-                ),
-                backgroundColor: Colors.green.shade700,
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ActivityLogPage(),
               ),
             );
           },

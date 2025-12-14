@@ -1,170 +1,210 @@
-import '../../database/db_helper.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'challenge_model.dart';
 import '../../services/auth_service.dart';
-import '../../services/firestore_service.dart';
-import '../../services/connectivity_service.dart';
 
 class ChallengeService {
-  final DBHelper _dbHelper = DBHelper();
   final AuthService _authService = AuthService();
-  final FirestoreService _firestoreService = FirestoreService();
-  final ConnectivityService _connectivityService = ConnectivityService();
+  final _supabase = Supabase.instance.client;
 
-  Future<List<ChallengeModel>> fetchChallenges() async {
-    final userId = _authService.getCurrentUserId();
-    if (userId == null) return [];
+  Future<List<ChallengeModel>> getDailyChallenges() async {
+    final userId = _authService.currentUserId;
+    print("ChallengeService: getDailyChallenges called. UserId: $userId");
+    
+    if (userId == null) {
+      print("ChallengeService: UserId is null, returning empty list.");
+      return [];
+    }
 
     try {
-      final db = await _dbHelper.db;
+      final now = DateTime.now();
+      
+      print("ChallengeService: Querying Supabase for daily challenges...");
+      // Fetch existing daily challenges for user
+      final response = await _supabase
+          .from('challenges')
+          .select()
+          .eq('user_id', userId)
+          .eq('type', 'daily');
 
-      // Check if challenges exist in local database
-      final existing = await db.query(
-        'challenges',
-        where: 'userId = ?',
-        whereArgs: [userId],
-      );
+      print("ChallengeService: Supabase response length: ${(response as List).length}");
+      final List<dynamic> data = response as List<dynamic>;
+      bool needsGeneration = false;
 
-      // Auto-generate if empty
-      if (existing.isEmpty) {
-        await _generateDefaultChallenges(userId);
-        // Query again after generation
-        final List<Map<String, dynamic>> maps = await db.query(
-          'challenges',
-          where: 'userId = ?',
-          whereArgs: [userId],
-        );
-        return List<ChallengeModel>.from(
-          maps.map((map) => ChallengeModel.fromMap(map)),
-        );
+      if (data.isEmpty) {
+        print("ChallengeService: No challenges found. Flagging for generation.");
+        needsGeneration = true;
+      } else {
+        final firstChallenge = data.first;
+        print("ChallengeService: First challenge: $firstChallenge");
+        final createdAtStr = firstChallenge['created_at'] as String?;
+        
+        if (createdAtStr != null) {
+           final lastCreated = DateTime.parse(createdAtStr);
+           print("ChallengeService: Last created: $lastCreated, Now: $now");
+           if (lastCreated.day != now.day || lastCreated.month != now.month || lastCreated.year != now.year) {
+             print("ChallengeService: Challenges are old. Deleting old ones...");
+             await _supabase.from('challenges').delete().eq('user_id', userId).eq('type', 'daily');
+             needsGeneration = true;
+           }
+        } else {
+           print("ChallengeService: createdAt is null. Regenerating.");
+           needsGeneration = true;
+        }
       }
 
-      return List<ChallengeModel>.from(
-        existing.map((map) => ChallengeModel.fromMap(map)),
-      );
+      if (needsGeneration) {
+        print("ChallengeService: Generating new daily challenges...");
+        await _generateDailyChallenges(userId);
+        // Fetch again
+        final newResponse = await _supabase
+            .from('challenges')
+            .select()
+            .eq('user_id', userId)
+            .eq('type', 'daily');
+        print("ChallengeService: New challenges fetched: ${(newResponse as List).length}");
+        return (newResponse as List).map((m) => ChallengeModel.fromMap(m)).toList();
+      }
+
+      return data.map((m) => ChallengeModel.fromMap(m)).toList();
     } catch (e) {
-      print('Error fetching challenges: $e');
+      print("ChallengeService: ERROR getting daily challenges: $e");
       return [];
     }
   }
 
-  Future<void> _generateDefaultChallenges(String userId) async {
+  Future<List<ChallengeModel>> getWeeklyChallenges() async {
+    final userId = _authService.currentUserId;
+    if (userId == null) return [];
+    
     try {
-      final db = await _dbHelper.db;
-      final now = DateTime.now().toIso8601String();
+      final response = await _supabase
+          .from('challenges')
+          .select()
+          .eq('user_id', userId)
+          .eq('type', 'weekly');
+      
+      final List<dynamic> data = response as List<dynamic>;
 
-      final defaultChallenges = [
-        ChallengeModel(
-          title: 'Complete 3 Passing Drills',
-          description:
-              'Practice your passing skills by completing 3 passing tutorials',
-          rewardPoints: 50,
-          type: 'daily',
-          createdAt: now,
-        ),
-        ChallengeModel(
-          title: '10 Finesse Shots',
-          description:
-              'Master the art of finesse shooting with 10 practice shots',
-          rewardPoints: 75,
-          type: 'daily',
-          createdAt: now,
-        ),
-        ChallengeModel(
-          title: '20 Minutes Fitness',
-          description: 'Complete fitness training for at least 20 minutes',
-          rewardPoints: 100,
-          type: 'daily',
-          createdAt: now,
-        ),
+      if (data.isEmpty) {
+         await _generateWeeklyChallenges(userId);
+         final newResponse = await _supabase
+            .from('challenges')
+            .select()
+            .eq('user_id', userId)
+            .eq('type', 'weekly');
+         return (newResponse as List).map((m) => ChallengeModel.fromMap(m)).toList();
+      }
+      return data.map((m) => ChallengeModel.fromMap(m)).toList();
+    } catch (e) {
+      print("Error getting weekly challenges: $e");
+      return [];
+    }
+  }
+
+  Future<void> _generateDailyChallenges(String userId) async {
+    final now = DateTime.now().toIso8601String();
+    
+    final challenges = [
+      ChallengeModel(
+        title: "Daily Drill: Passing",
+        description: "Complete 1 Passing Tutorial",
+        rewardPoints: 50,
+        type: 'daily',
+        category: 'Passing',
+        createdAt: now,
+      ),
+      ChallengeModel(
+        title: "AR Quick Session",
+        description: "Practice in AR for 3 minutes",
+        rewardPoints: 30,
+        type: 'daily',
+        timeLimit: 180,
+        category: 'AR',
+        createdAt: now,
+      ),
+      ChallengeModel(
+        title: "Learn Something New",
+        description: "Watch a training video you haven't seen",
+        rewardPoints: 20,
+        type: 'daily',
+        createdAt: now,
+      ),
+    ];
+
+    final List<Map<String, dynamic>> toInsert = challenges.map((c) {
+       return {
+         'user_id': userId,
+         'title': c.title,
+         'description': c.description,
+         'reward_points': c.rewardPoints,
+         'type': c.type,
+         'category': c.category,
+         'time_limit': c.timeLimit,
+         'created_at': c.createdAt,
+         'is_completed': false,
+       };
+    }).toList();
+
+    await _supabase.from('challenges').insert(toInsert);
+  }
+
+  Future<void> _generateWeeklyChallenges(String userId) async {
+    final now = DateTime.now().toIso8601String();
+    
+    final challenges = [
         ChallengeModel(
           title: 'Weekly Dribbling Master',
-          description: 'Complete all dribbling tutorials this week',
+          description: 'Complete 3 dribbling tutorials this week',
           rewardPoints: 200,
           type: 'weekly',
+          category: 'Dribbling',
           createdAt: now,
         ),
         ChallengeModel(
-          title: 'Perfect Week',
-          description: 'Complete all daily challenges for 7 days',
+          title: 'Consistency King',
+          description: 'Maintain a 5-day streak',
           rewardPoints: 500,
           type: 'weekly',
           createdAt: now,
         ),
-      ];
+        ChallengeModel(
+          title: 'AR Sharpshooter',
+          description: 'Score 70%+ in AR drills',
+          rewardPoints: 300,
+          type: 'weekly',
+          category: 'AR',
+          targetScore: 70,
+          createdAt: now,
+        ),
+    ];
+    
+    final List<Map<String, dynamic>> toInsert = challenges.map((c) {
+       return {
+         'user_id': userId,
+         'title': c.title,
+         'description': c.description,
+         'reward_points': c.rewardPoints,
+         'type': c.type,
+         'category': c.category,
+         'target_score': c.targetScore,
+         'created_at': c.createdAt,
+         'is_completed': false,
+       };
+    }).toList();
 
-      for (final challenge in defaultChallenges) {
-        final challengeMap = challenge.toMap();
-        challengeMap['userId'] = userId;
-        await db.insert('challenges', challengeMap);
-      }
-
-      // If online, also save to Firebase
-      if (await _connectivityService.isConnected()) {
-        try {
-          for (final challenge in defaultChallenges) {
-            await _firestoreService.saveChallenge(userId, challenge, firestoreId: null);
-          }
-        } catch (e) {
-          print('Error saving default challenges to Firebase: $e');
-        }
-      }
-    } catch (e) {
-      print('Error generating default challenges: $e');
-    }
+    await _supabase.from('challenges').insert(toInsert);
   }
 
   Future<void> markCompleted(int challengeId) async {
-    final userId = _authService.getCurrentUserId();
-    if (userId == null) return;
-
-    final db = await _dbHelper.db;
+    // Note: Supabase likely uses a BigInt ID. We receive int here.
+    // Ensure ID exists.
     
-    // Update local database
-    await db.update(
-      'challenges',
-      {'isCompleted': 1},
-      where: 'id = ? AND userId = ?',
-      whereArgs: [challengeId, userId],
-    );
-
-    // If online, also update Firebase
-    if (await _connectivityService.isConnected()) {
-      try {
-        final challenges = await fetchChallenges();
-        final challenge = challenges.firstWhere(
-          (c) => c.id == challengeId,
-        );
-        // Get firestoreId from local database if available
-        final db = await _dbHelper.db;
-        final challengeData = await db.query(
-          'challenges',
-          where: 'id = ? AND userId = ?',
-          whereArgs: [challengeId, userId],
-        );
-        final firestoreId = challengeData.isNotEmpty 
-            ? challengeData.first['firestoreId'] as String?
-            : null;
-        
-        await _firestoreService.saveChallenge(
-          userId,
-          challenge.copyWith(isCompleted: true),
-          firestoreId: firestoreId,
-        );
-            } catch (e) {
-        print('Error updating challenge in Firebase: $e');
-      }
+    try {
+      await _supabase.from('challenges').update({
+        'is_completed': true
+      }).eq('id', challengeId);
+    } catch (e) {
+      print("Error marking challenge complete: $e");
     }
   }
-
-  Future<List<ChallengeModel>> getDailyChallenges() async {
-    final all = await fetchChallenges();
-    return all.where((c) => c.type == 'daily').toList();
-  }
-
-  Future<List<ChallengeModel>> getWeeklyChallenges() async {
-    final all = await fetchChallenges();
-    return all.where((c) => c.type == 'weekly').toList();
-  }
 }
-
-

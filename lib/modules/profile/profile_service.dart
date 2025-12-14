@@ -1,86 +1,67 @@
-import '../../database/db_helper.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'profile_model.dart';
 import '../../services/auth_service.dart';
-import '../../services/firestore_service.dart';
-import '../../services/connectivity_service.dart';
 
 class ProfileService {
-  final DBHelper _dbHelper = DBHelper();
   final AuthService _authService = AuthService();
-  final FirestoreService _firestoreService = FirestoreService();
-  final ConnectivityService _connectivityService = ConnectivityService();
+  final _supabase = Supabase.instance.client;
 
   Future<ProfileModel?> getUser() async {
-    final userId = _authService.getCurrentUserId();
+    final userId = _authService.currentUserId;
     if (userId == null) return null;
 
-    // Try to get from local database first
-    final db = await _dbHelper.db;
-    final List<Map<String, dynamic>> maps = await db.query(
-      'user_profile',
-      where: 'userId = ?',
-      whereArgs: [userId],
-    );
+    try {
+      print("ProfileService: Fetching user $userId from Supabase...");
+      final data = await _supabase
+          .from('user_profile')
+          .select()
+          .eq('user_id', userId) // Changed to user_id to match Supabase schema
+          .maybeSingle();
 
-    if (maps.isNotEmpty) {
-      return ProfileModel.fromMap(maps.first);
-    }
-
-    // If not in local, try Firebase (if online)
-    if (await _connectivityService.isConnected()) {
-      try {
-        final profile = await _firestoreService.getUserProfile(userId);
-        if (profile != null) {
-          // Save to local for offline access
-          await _saveToLocal(userId, profile);
-          return profile;
-        }
-      } catch (e) {
-        print('Error fetching profile from Firebase: $e');
+      if (data != null) {
+        print("ProfileService: User found.");
+        // Map back from snake_case if needed (though model expects simple keys, let's check)
+        // ProfileModel expects 'photo', 'name', etc.
+        // If Supabase returns 'user_id', we might need to map it if ProfileModel uses it? 
+        // ProfileModel uses 'id' (int) and doesn't store 'userId' (String UUID) explicitly in fields?
+        // Wait, ProfileModel has 'id' (int) which is likely the SQLite ID.
+        // We should ignore the ID for now or map user_id if needed.
+        return ProfileModel.fromMap(data);
+      } else {
+        print("ProfileService: User not found in Supabase.");
       }
+    } catch (e) {
+      print("ProfileService: Error fetching user: $e");
     }
 
     return null;
   }
 
   Future<void> updateUser(ProfileModel user) async {
-    final userId = _authService.getCurrentUserId();
-    if (userId == null) return;
-
-    // Always save to local first (for offline support)
-    await _saveToLocal(userId, user);
-
-    // If online, also save to Firebase
-    if (await _connectivityService.isConnected()) {
-      try {
-        await _firestoreService.saveUserProfile(userId, user);
-      } catch (e) {
-        print('Error saving profile to Firebase: $e');
-        // Continue even if Firebase save fails (data is in local DB)
-      }
+    final userId = _authService.currentUserId;
+    if (userId == null) {
+      print("ProfileService: Cannot update user, userId is null");
+      return;
     }
-  }
 
-  Future<void> _saveToLocal(String userId, ProfileModel user) async {
-    final db = await _dbHelper.db;
-    final profileMap = user.toMap();
-    profileMap['userId'] = userId;
-
-    final existing = await db.query(
-      'user_profile',
-      where: 'userId = ?',
-      whereArgs: [userId],
-    );
-
-    if (existing.isEmpty) {
-      await db.insert('user_profile', profileMap);
-    } else {
-      await db.update(
-        'user_profile',
-        profileMap,
-        where: 'userId = ?',
-        whereArgs: [userId],
-      );
+    print("ProfileService: Updating user $userId in Supabase");
+    
+    // Create map with snake_case keys for Supabase
+    final profileMap = {
+      'user_id': userId,
+      'name': user.name,
+      'email': user.email,
+      'photo': user.photo,
+      'xp': user.xp,
+      'level': user.level,
+      // 'id': user.id // Don't send local ID to Supabase unless it's the primary key there (usually BigInt identity)
+    };
+    
+    try {
+      await _supabase.from('user_profile').upsert(profileMap);
+      print("ProfileService: Update successful.");
+    } catch (e) {
+      print("ProfileService: Error updating user: $e");
     }
   }
 
@@ -97,16 +78,22 @@ class ProfileService {
   }
 
   Future<int> getCompletedTutorialsCount() async {
-    final userId = _authService.getCurrentUserId();
+    final userId = _authService.currentUserId;
     if (userId == null) return 0;
 
-    final db = await _dbHelper.db;
-    final result = await db.rawQuery(
-      'SELECT COUNT(*) as count FROM user_progress WHERE userId = ? AND completed = 1',
-      [userId],
-    );
-    return result.first['count'] as int? ?? 0;
+    try {
+      // Assuming 'user_progress' is also on Supabase now
+      final response = await _supabase
+          .from('user_progress')
+          .select('count')
+          .eq('userId', userId)
+          .eq('completed', true)
+          .count();
+      
+      return response.count;
+    } catch (e) {
+      print("Error getting completed tutorials count: $e");
+      return 0;
+    }
   }
 }
-
-

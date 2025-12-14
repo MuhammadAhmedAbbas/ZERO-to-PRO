@@ -4,7 +4,12 @@ class ChallengeModel {
   final String description;
   final bool isCompleted;
   final int rewardPoints;
-  final String type; // 'daily' or 'weekly'
+  final String type; // 'daily', 'weekly', 'ar', 'level', 'time'
+  final String? category; // 'dribbling', 'passing', etc.
+  final int? targetLevel;
+  final int? targetScore;
+  final int? timeLimit; // in seconds
+  final String? expiryDate;
   final String? createdAt;
 
   ChallengeModel({
@@ -14,6 +19,11 @@ class ChallengeModel {
     this.isCompleted = false,
     this.rewardPoints = 0,
     required this.type,
+    this.category,
+    this.targetLevel,
+    this.targetScore,
+    this.timeLimit,
+    this.expiryDate,
     this.createdAt,
   });
 
@@ -25,19 +35,29 @@ class ChallengeModel {
       'isCompleted': isCompleted ? 1 : 0,
       'rewardPoints': rewardPoints,
       'type': type,
+      'category': category,
+      'targetLevel': targetLevel,
+      'targetScore': targetScore,
+      'timeLimit': timeLimit,
+      'expiryDate': expiryDate,
       'createdAt': createdAt ?? DateTime.now().toIso8601String(),
     };
   }
 
   factory ChallengeModel.fromMap(Map<String, dynamic> map) {
     return ChallengeModel(
-      id: map['id'],
+      id: map['id'], // Supabase ID is int
       title: map['title'] ?? '',
       description: map['description'] ?? '',
-      isCompleted: (map['isCompleted'] ?? 0) == 1,
-      rewardPoints: map['rewardPoints'] ?? 0,
+      isCompleted: map['is_completed'] == true || map['isCompleted'] == 1, // Handle Supabase bool or SQLite int
+      rewardPoints: map['reward_points'] ?? map['rewardPoints'] ?? 0,
       type: map['type'] ?? 'daily',
-      createdAt: map['createdAt'],
+      category: map['category'],
+      targetLevel: map['target_level'] ?? map['targetLevel'],
+      targetScore: map['target_score'] ?? map['targetScore'],
+      timeLimit: map['time_limit'] ?? map['timeLimit'],
+      expiryDate: map['expiry_date'] ?? map['expiryDate'],
+      createdAt: map['created_at'] ?? map['createdAt'],
     );
   }
 
@@ -48,6 +68,11 @@ class ChallengeModel {
     bool? isCompleted,
     int? rewardPoints,
     String? type,
+    String? category,
+    int? targetLevel,
+    int? targetScore,
+    int? timeLimit,
+    String? expiryDate,
     String? createdAt,
   }) {
     return ChallengeModel(
@@ -57,6 +82,11 @@ class ChallengeModel {
       isCompleted: isCompleted ?? this.isCompleted,
       rewardPoints: rewardPoints ?? this.rewardPoints,
       type: type ?? this.type,
+      category: category ?? this.category,
+      targetLevel: targetLevel ?? this.targetLevel,
+      targetScore: targetScore ?? this.targetScore,
+      timeLimit: timeLimit ?? this.timeLimit,
+      expiryDate: expiryDate ?? this.expiryDate,
       createdAt: createdAt ?? this.createdAt,
     );
   }

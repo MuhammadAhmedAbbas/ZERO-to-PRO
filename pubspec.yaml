@@ -27,11 +27,12 @@ dependencies:
   
   # Shared Preferences for settings
   shared_preferences: ^2.2.2
-  firebase_core: ^4.2.1
-  firebase_auth: ^6.1.2
-  cloud_firestore: ^6.1.0
+  # Password hashing
+  crypto: ^3.0.3
   # Connectivity checking
   connectivity_plus: ^6.1.1
+  supabase_flutter: ^2.12.0
+  sqflite_common_ffi: ^2.4.0
 
 dev_dependencies:
   flutter_test:

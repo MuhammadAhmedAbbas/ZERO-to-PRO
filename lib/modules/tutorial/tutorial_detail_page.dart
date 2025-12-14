@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'tutorial_model.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'quiz_page.dart';
 
 class TutorialDetailPage extends StatelessWidget {
   final Tutorial tutorial;
@@ -137,8 +139,17 @@ class TutorialDetailPage extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {
-                  // Video player later
+                onPressed: () async {
+                  if (tutorial.video != null && tutorial.video!.isNotEmpty) {
+                    final Uri url = Uri.parse(tutorial.video!);
+                    if (await canLaunchUrl(url)) {
+                       await launchUrl(url, mode: LaunchMode.externalApplication);
+                    }
+                  } else {
+                     ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("No video available for this tutorial")),
+                     );
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade800,
@@ -153,6 +164,7 @@ class TutorialDetailPage extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -164,7 +176,12 @@ class TutorialDetailPage extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  // Quiz page later
+                   Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => QuizPage(tutorial: tutorial),
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade600,

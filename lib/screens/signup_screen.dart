@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import '../services/firestore_service.dart';
-import '../services/sync_service.dart';
 import '../modules/profile/profile_model.dart';
+import '../modules/profile/profile_service.dart';
+import 'login_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -16,8 +16,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController nameController = TextEditingController();
   final AuthService _authService = AuthService();
-  final FirestoreService _firestoreService = FirestoreService();
-  final SyncService _syncService = SyncService();
+  final ProfileService _profileService = ProfileService();
   bool _isLoading = false;
 
   Future<void> signup() async {
@@ -26,16 +25,17 @@ class _SignupScreenState extends State<SignupScreen> {
     String name = nameController.text.trim();
 
     if (email.isEmpty || password.isEmpty || name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("All fields are required!")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("All fields are required!")));
       return;
     }
 
     if (password.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text("Password must be at least 6 characters long")),
+          content: Text("Password must be at least 6 characters long"),
+        ),
       );
       return;
     }
@@ -45,40 +45,34 @@ class _SignupScreenState extends State<SignupScreen> {
     });
 
     try {
-      // Create user with Firebase Auth
-      final userCredential = await _authService.signUpWithEmailAndPassword(
+      // Create user with Supabase and save name in metadata
+      await _authService.signUpWithEmailAndPassword(
         email: email,
         password: password,
+        name: name,
       );
 
-      if (userCredential?.user != null) {
-        final userId = userCredential!.user!.uid;
+      // Force Logout so user must login manually as requested (if auto-logged in)
+      if (_authService.isLoggedIn) {
+        await _authService.signOut();
+      }
 
-        // Create initial profile in Firestore
-        final profile = ProfileModel(
-          name: name,
-          email: email,
-          xp: 0,
-          level: 1,
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Account created! Please login.")));
+        
+        // Navigate to Login Screen
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
         );
-
-        await _firestoreService.saveUserProfile(userId, profile);
-
-        // Sync to local database
-        await _syncService.autoSync();
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Signup successful!")),
-          );
-          Navigator.pop(context);
-        }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       if (mounted) {
@@ -92,9 +86,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Signup"),
-      ),
+      appBar: AppBar(title: const Text("Signup")),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

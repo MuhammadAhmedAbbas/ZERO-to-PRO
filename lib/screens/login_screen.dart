@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../pages/home_page.dart';
 import '../services/auth_service.dart';
-import '../services/sync_service.dart';
+import '../modules/profile/profile_service.dart';
+import '../modules/profile/profile_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,7 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final AuthService _authService = AuthService();
-  final SyncService _syncService = SyncService();
+  final ProfileService _profileService = ProfileService();
   bool _isLoading = false;
 
   Future<void> login() async {
@@ -38,8 +40,23 @@ class _LoginScreenState extends State<LoginScreen> {
         password: password,
       );
 
-      // Sync data after successful login
-      await _syncService.autoSync();
+      // Check if profile exists; if not, create it from metadata (First Login)
+      final user = await _profileService.getUser();
+      if (user == null) {
+         final currentUser = Supabase.instance.client.auth.currentUser;
+         if (currentUser != null) {
+            final metadataName = currentUser.userMetadata?['name'] ?? 'User';
+            await _profileService.updateUser(ProfileModel(
+              name: metadataName,
+              email: email,
+              xp: 0,
+              level: 1,
+            ));
+         }
+      }
+
+      // Sync data after successful login (Removed for direct Supabase migration)
+      // await _syncService.autoSync();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

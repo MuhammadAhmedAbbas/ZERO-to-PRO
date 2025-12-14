@@ -85,20 +85,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (confirm == true) {
-      final userId = _authService.getCurrentUserId();
+      final userId = _authService.currentUserId;
       final dbHelper = DBHelper();
       final db = await dbHelper.db;
-      
+
       if (userId != null) {
-        await db.delete('user_progress', where: 'userId = ?', whereArgs: [userId]);
+        await db.delete(
+          'user_progress',
+          where: 'userId = ?',
+          whereArgs: [userId],
+        );
         await db.delete('challenges', where: 'userId = ?', whereArgs: [userId]);
-        await db.delete('user_profile', where: 'userId = ?', whereArgs: [userId]);
+        await db.delete(
+          'user_profile',
+          where: 'userId = ?',
+          whereArgs: [userId],
+        );
       } else {
         await db.delete('user_progress');
         await db.delete('challenges');
         await db.delete('user_profile');
       }
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -226,7 +234,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       builder: (context) => AlertDialog(
                         title: Text(
                           'About',
-                          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         content: Text(
                           'Football Training Academy\n\nVersion 1.0.0\n\nA comprehensive training app for football enthusiasts to improve their skills through tutorials, challenges, and progress tracking.',
@@ -342,9 +352,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         subtitle: Text(
           languages.firstWhere(
-            (lang) => lang['code'] == _settings.language,
-            orElse: () => languages[0],
-          )['name'] as String,
+                (lang) => lang['code'] == _settings.language,
+                orElse: () => languages[0],
+              )['name']
+              as String,
           style: GoogleFonts.poppins(
             fontSize: 12,
             color: Colors.green.shade600,
@@ -356,7 +367,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(
               lang['name'] as String,
               style: GoogleFonts.poppins(
-                color: isSelected ? Colors.green.shade700 : Colors.green.shade900,
+                color: isSelected
+                    ? Colors.green.shade700
+                    : Colors.green.shade900,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -392,16 +405,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: isDestructive
-                ? Colors.red.shade100
-                : Colors.green.shade100,
+            color: isDestructive ? Colors.red.shade100 : Colors.green.shade100,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             icon,
-            color: isDestructive
-                ? Colors.red.shade700
-                : Colors.green.shade700,
+            color: isDestructive ? Colors.red.shade700 : Colors.green.shade700,
           ),
         ),
         title: Text(
@@ -409,9 +418,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: isDestructive
-                ? Colors.red.shade700
-                : Colors.green.shade900,
+            color: isDestructive ? Colors.red.shade700 : Colors.green.shade900,
           ),
         ),
         subtitle: Text(
@@ -479,9 +486,3 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-
-
-
-
-
-

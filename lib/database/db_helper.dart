@@ -18,7 +18,7 @@ class DBHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createTable,
       onUpgrade: _onUpgrade,
     );
@@ -34,18 +34,20 @@ class DBHelper {
       )
     ''');
 
-    // User progress table with userId
+    // User progress table
     await db.execute('''
       CREATE TABLE user_progress(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         userId TEXT NOT NULL,
         tutorialId TEXT NOT NULL,
         completed INTEGER DEFAULT 0,
+        difficulty TEXT,
+        completedAt TEXT,
         UNIQUE(userId, tutorialId)
       )
     ''');
 
-    // Challenges table with userId and firestoreId
+    // Challenges table
     await db.execute('''
       CREATE TABLE challenges(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,11 +58,16 @@ class DBHelper {
         isCompleted INTEGER DEFAULT 0,
         rewardPoints INTEGER DEFAULT 0,
         type TEXT,
+        category TEXT,
+        targetLevel INTEGER,
+        targetScore INTEGER,
+        timeLimit INTEGER,
+        expiryDate TEXT,
         createdAt TEXT
       )
     ''');
 
-    // User profile table with userId
+    // User profile table
     await db.execute('''
       CREATE TABLE user_profile(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,10 +79,89 @@ class DBHelper {
         level INTEGER DEFAULT 1
       )
     ''');
+
+    // User Stats table (For streaks, AR metrics)
+    await db.execute('''
+      CREATE TABLE user_stats(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId TEXT UNIQUE NOT NULL,
+        currentStreak INTEGER DEFAULT 0,
+        lastPracticeDate TEXT,
+        totalARSessions INTEGER DEFAULT 0,
+        bestARScore INTEGER DEFAULT 0,
+        totalARTime INTEGER DEFAULT 0
+      )
+    ''');
+
+    // Badges table
+    await db.execute('''
+      CREATE TABLE badges(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId TEXT NOT NULL,
+        badgeId TEXT NOT NULL,
+        name TEXT,
+        description TEXT,
+        iconPath TEXT,
+        unlockedAt TEXT,
+        UNIQUE(userId, badgeId)
+      )
+    ''');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
+       // ... existing migration logic ...
+       // (Shortened for brevity assuming this block is correct in original, 
+       // replacing with full content if needed or just appending new migration)
+       await _migrateV2(db);
+    }
+    if (oldVersion < 3) {
+      await _migrateV3(db);
+    }
+    if (oldVersion < 4) {
+      // Migrate to version 4
+      try {
+        await db.execute('ALTER TABLE user_progress ADD COLUMN difficulty TEXT');
+        await db.execute('ALTER TABLE user_progress ADD COLUMN completedAt TEXT');
+        
+        await db.execute('ALTER TABLE challenges ADD COLUMN category TEXT');
+        await db.execute('ALTER TABLE challenges ADD COLUMN targetLevel INTEGER');
+        await db.execute('ALTER TABLE challenges ADD COLUMN targetScore INTEGER');
+        await db.execute('ALTER TABLE challenges ADD COLUMN timeLimit INTEGER');
+        await db.execute('ALTER TABLE challenges ADD COLUMN expiryDate TEXT');
+
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS user_stats(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            userId TEXT UNIQUE NOT NULL,
+            currentStreak INTEGER DEFAULT 0,
+            lastPracticeDate TEXT,
+            totalARSessions INTEGER DEFAULT 0,
+            bestARScore INTEGER DEFAULT 0,
+            totalARTime INTEGER DEFAULT 0
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS badges(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            userId TEXT NOT NULL,
+            badgeId TEXT NOT NULL,
+            name TEXT,
+            description TEXT,
+            iconPath TEXT,
+            unlockedAt TEXT,
+            UNIQUE(userId, badgeId)
+          )
+        ''');
+      } catch (e) {
+        print("Error upgrading to v4: $e");
+      }
+    }
+  }
+
+  // Helper for cleaner code, though not strictly necessary if inline
+  Future<void> _migrateV2(Database db) async {
       await db.execute('''
         CREATE TABLE IF NOT EXISTS user_progress(
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,7 +169,6 @@ class DBHelper {
           completed INTEGER DEFAULT 0
         )
       ''');
-
       await db.execute('''
         CREATE TABLE IF NOT EXISTS challenges(
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -95,7 +180,6 @@ class DBHelper {
           createdAt TEXT
         )
       ''');
-
       await db.execute('''
         CREATE TABLE IF NOT EXISTS user_profile(
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -106,40 +190,13 @@ class DBHelper {
           level INTEGER DEFAULT 1
         )
       ''');
-    }
+  }
 
-    if (oldVersion < 3) {
-      // Migrate to version 3: Add userId columns
-      try {
-        // Add userId to user_progress if it doesn't exist
-        await db.execute('''
-          ALTER TABLE user_progress ADD COLUMN userId TEXT
-        ''');
-      } catch (e) {
-        // Column might already exist
-      }
-
-      try {
-        // Add userId and firestoreId to challenges if they don't exist
-        await db.execute('''
-          ALTER TABLE challenges ADD COLUMN userId TEXT
-        ''');
-        await db.execute('''
-          ALTER TABLE challenges ADD COLUMN firestoreId TEXT
-        ''');
-      } catch (e) {
-        // Columns might already exist
-      }
-
-      try {
-        // Add userId to user_profile if it doesn't exist
-        await db.execute('''
-          ALTER TABLE user_profile ADD COLUMN userId TEXT
-        ''');
-      } catch (e) {
-        // Column might already exist
-      }
-    }
+  Future<void> _migrateV3(Database db) async {
+      try { await db.execute('ALTER TABLE user_progress ADD COLUMN userId TEXT'); } catch (_) {}
+      try { await db.execute('ALTER TABLE challenges ADD COLUMN userId TEXT'); } catch (_) {}
+      try { await db.execute('ALTER TABLE challenges ADD COLUMN firestoreId TEXT'); } catch (_) {}
+      try { await db.execute('ALTER TABLE user_profile ADD COLUMN userId TEXT'); } catch (_) {}
   }
 
   Future<int> saveUser(String email, String password) async {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'challenge_model.dart';
 import 'challenge_service.dart';
+import '../profile/profile_service.dart';
+import '../profile/profile_model.dart';
 
 class ChallengesScreen extends StatefulWidget {
   const ChallengesScreen({super.key});
@@ -13,8 +15,10 @@ class ChallengesScreen extends StatefulWidget {
 class _ChallengesScreenState extends State<ChallengesScreen>
     with SingleTickerProviderStateMixin {
   final ChallengeService _challengeService = ChallengeService();
+  final ProfileService _profileService = ProfileService();
   List<ChallengeModel> _dailyChallenges = [];
   List<ChallengeModel> _weeklyChallenges = [];
+  int _userLevel = 1;
   bool _isLoading = true;
   late TabController _tabController;
 
@@ -34,17 +38,13 @@ class _ChallengesScreenState extends State<ChallengesScreen>
   Future<void> _loadChallenges() async {
     setState(() => _isLoading = true);
     try {
-      final daily = await _challengeService.getDailyChallenges().timeout(
-        const Duration(seconds: 5),
-        onTimeout: () => [],
-      );
-      final weekly = await _challengeService.getWeeklyChallenges().timeout(
-        const Duration(seconds: 5),
-        onTimeout: () => [],
-      );
+      final daily = await _challengeService.getDailyChallenges();
+      final weekly = await _challengeService.getWeeklyChallenges();
+      final user = await _profileService.getUser();
       setState(() {
         _dailyChallenges = daily;
         _weeklyChallenges = weekly;
+        _userLevel = user?.level ?? 1;
         _isLoading = false;
       });
     } catch (e) {
@@ -56,6 +56,7 @@ class _ChallengesScreenState extends State<ChallengesScreen>
   Future<void> _markAsDone(ChallengeModel challenge) async {
     if (challenge.id != null) {
       await _challengeService.markCompleted(challenge.id!);
+      await _profileService.addXP(challenge.rewardPoints);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -111,177 +112,163 @@ class _ChallengesScreenState extends State<ChallengesScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.emoji_events_outlined,
-              size: 64,
-              color: Colors.green.shade300,
-            ),
+            Icon(Icons.emoji_events_outlined, size: 64, color: Colors.green.shade300),
             const SizedBox(height: 16),
-            Text(
-              "No challenges available",
-              style: GoogleFonts.poppins(
-                fontSize: 18,
-                color: Colors.green.shade600,
-              ),
-            ),
+            Text("No challenges available", style: GoogleFonts.poppins(fontSize: 18, color: Colors.green.shade600)),
           ],
         ),
       );
     }
-
     return RefreshIndicator(
       onRefresh: _loadChallenges,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: challenges.length,
-        itemBuilder: (context, index) {
-          return _buildChallengeCard(challenges[index]);
-        },
+        itemBuilder: (context, index) => _buildChallengeCard(challenges[index]),
       ),
     );
   }
 
   Widget _buildChallengeCard(ChallengeModel challenge) {
+    // Determine icon and color based on category/type
+    IconData iconData = Icons.emoji_events;
+    Color iconColor = Colors.green.shade700;
+    
+    if (challenge.category == 'AR') {
+      iconData = Icons.view_in_ar;
+      iconColor = Colors.purple.shade600;
+    } else if (challenge.category == 'Passing') {
+      iconData = Icons.sports_soccer;
+    } else if (challenge.type == 'weekly') {
+      iconData = Icons.star;
+      iconColor = Colors.amber.shade700;
+    }
+
+    // Check if locked
+    bool isLocked = false;
+    if (challenge.targetLevel != null && challenge.targetLevel! > _userLevel) {
+      isLocked = true;
+    }
+
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      elevation: isLocked ? 1 : 3,
+      color: isLocked ? Colors.grey.shade200 : null,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Opacity(
+              opacity: isLocked ? 0.5 : 1.0,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.green.shade700, Colors.green.shade600],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(iconData, color: iconColor, size: 28),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                   Text(challenge.title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
+                   const SizedBox(height: 4),
+                   Text(challenge.description, style: GoogleFonts.poppins(color: Colors.grey.shade600, fontSize: 13)),
+                   const SizedBox(height: 8),
+                   Row(
+                     children: [
+                       Icon(Icons.bolt, size: 16, color: Colors.amber.shade800),
+                       Text("${challenge.rewardPoints} XP", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.amber.shade900)),
+                       if (challenge.timeLimit != null) ...[
+                         const SizedBox(width: 10),
+                         Icon(Icons.timer, size: 16, color: Colors.blue.shade700),
+                         Text("${(challenge.timeLimit! / 60).toStringAsFixed(0)} mins", style: GoogleFonts.poppins(fontSize: 12, color: Colors.blue.shade800)),
+                       ]
+                     ],
+                   )
+                ],
+              ),
+            ),
+            if (challenge.isCompleted)
+              const Icon(Icons.check_circle, color: Colors.green, size: 30)
+            else
+              Column(
+                children: [
+                   ElevatedButton(
+                    onPressed: () {
+                      if (challenge.category == 'AR') {
+                         showDialog(
+                           context: context, 
+                           builder: (c) => AlertDialog(
+                             title: const Text("AR Module"),
+                             content: const Text("Navigating to AR Practice Mode... (Mock)"),
+                             actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text("OK"))]
+                           )
+                         );
+                      } else {
+                         // Navigate to Tutorial
+                         // Find tutorial ID based on category? roughly navigating to first tutorial of that category for now
+                         // In a real app, challenge would have `associatedTutorialId`.
+                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Starting Challenge: Navigating to related tutorial...")));
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue.shade700,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      minimumSize: const Size(0, 0)
                     ),
-                    borderRadius: BorderRadius.circular(10),
+                    child: Text("Start", style: GoogleFonts.poppins(fontSize: 12, color: Colors.white)),
                   ),
-                  child: Icon(
-                    Icons.emoji_events,
-                    color: Colors.white,
-                    size: 24,
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => _markAsDone(challenge),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.green.shade700,
+                      side: BorderSide(color: Colors.green.shade700),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      minimumSize: const Size(0, 0)
+                    ),
+                    child: Text("Done", style: GoogleFonts.poppins(fontSize: 12)),
                   ),
+                ],
+              )
+          ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+            ),
+
+          if (isLocked)
+            Positioned.fill(
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      const Icon(Icons.lock, color: Colors.white, size: 20),
+                      const SizedBox(width: 8),
                       Text(
-                        challenge.title,
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green.shade900,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        challenge.description,
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: Colors.green.shade600,
-                        ),
+                        "Level ${challenge.targetLevel} Required",
+                        style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                 ),
-                if (challenge.isCompleted)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade700,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.check_circle,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Done',
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // Progress Bar (placeholder - can be enhanced with actual progress)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: challenge.isCompleted ? 1.0 : 0.3,
-                minHeight: 6,
-                backgroundColor: Colors.green.shade100,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  challenge.isCompleted
-                      ? Colors.green.shade700
-                      : Colors.green.shade400,
-                ),
               ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.stars, color: Colors.amber.shade700, size: 18),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${challenge.rewardPoints} XP',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.amber.shade900,
-                      ),
-                    ),
-                  ],
-                ),
-                if (!challenge.isCompleted)
-                  ElevatedButton.icon(
-                    onPressed: () => _markAsDone(challenge),
-                    icon: const Icon(Icons.check, size: 18),
-                    label: Text(
-                      'Mark as Done',
-                      style: GoogleFonts.poppins(fontSize: 13),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green.shade700,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

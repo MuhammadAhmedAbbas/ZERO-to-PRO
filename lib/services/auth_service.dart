@@ -1,45 +1,62 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  static final AuthService _instance = AuthService._internal();
 
-  // Get current user
-  User? get currentUser => _auth.currentUser;
+  factory AuthService() {
+    return _instance;
+  }
 
-  // Auth state stream
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
+  AuthService._internal();
 
-  // Sign up with email and password
-  Future<UserCredential?> signUpWithEmailAndPassword({
+  // Auth state stream (emits user ID or null)
+  Stream<String?> get authStateChanges {
+    return Supabase.instance.client.auth.onAuthStateChange.map((data) {
+      final Session? session = data.session;
+      return session?.user.id;
+    });
+  }
+
+  // Get current user ID
+  String? get currentUserId => Supabase.instance.client.auth.currentUser?.id;
+
+  // Get current user email
+  String? get currentUserEmail => Supabase.instance.client.auth.currentUser?.email;
+
+  // Sign up
+  Future<void> signUpWithEmailAndPassword({
     required String email,
     required String password,
+    String? name,
   }) async {
     try {
-      final userCredential = await _auth.createUserWithEmailAndPassword(
+      final response = await Supabase.instance.client.auth.signUp(
         email: email,
         password: password,
+        data: name != null ? {'name': name} : null,
       );
-      return userCredential;
-    } on FirebaseAuthException catch (e) {
-      throw _handleAuthException(e);
+      if (response.user == null) {
+        throw Exception('Sign up failed: No user returned');
+      }
     } catch (e) {
       throw Exception('An error occurred during sign up: $e');
     }
   }
 
-  // Sign in with email and password
-  Future<UserCredential?> signInWithEmailAndPassword({
+  // Sign in
+  Future<void> signInWithEmailAndPassword({
     required String email,
     required String password,
   }) async {
     try {
-      final userCredential = await _auth.signInWithEmailAndPassword(
+      final response = await Supabase.instance.client.auth.signInWithPassword(
         email: email,
         password: password,
       );
-      return userCredential;
-    } on FirebaseAuthException catch (e) {
-      throw _handleAuthException(e);
+      if (response.user == null) {
+        throw Exception('Sign in failed');
+      }
     } catch (e) {
       throw Exception('An error occurred during sign in: $e');
     }
@@ -47,45 +64,9 @@ class AuthService {
 
   // Sign out
   Future<void> signOut() async {
-    try {
-      await _auth.signOut();
-    } catch (e) {
-      throw Exception('An error occurred during sign out: $e');
-    }
+    await Supabase.instance.client.auth.signOut();
   }
 
-  // Get current user ID
-  String? getCurrentUserId() {
-    return _auth.currentUser?.uid;
-  }
-
-  // Get current user email
-  String? getCurrentUserEmail() {
-    return _auth.currentUser?.email;
-  }
-
-  // Handle Firebase Auth exceptions
-  String _handleAuthException(FirebaseAuthException e) {
-    switch (e.code) {
-      case 'weak-password':
-        return 'The password provided is too weak.';
-      case 'email-already-in-use':
-        return 'An account already exists for that email.';
-      case 'invalid-email':
-        return 'The email address is invalid.';
-      case 'user-disabled':
-        return 'This user account has been disabled.';
-      case 'user-not-found':
-        return 'No user found for that email.';
-      case 'wrong-password':
-        return 'Wrong password provided.';
-      case 'too-many-requests':
-        return 'Too many requests. Please try again later.';
-      case 'operation-not-allowed':
-        return 'This operation is not allowed.';
-      default:
-        return 'An authentication error occurred: ${e.message}';
-    }
-  }
+  bool get isLoggedIn => Supabase.instance.client.auth.currentUser != null;
 }
 
