@@ -73,13 +73,14 @@ class _ChallengesScreenState extends State<ChallengesScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: Text(
           "Challenges",
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.green.shade800,
+        backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
         bottom: TabBar(
           controller: _tabController,
@@ -93,7 +94,7 @@ class _ChallengesScreenState extends State<ChallengesScreen>
           ],
         ),
       ),
-      backgroundColor: Colors.green.shade50,
+      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : TabBarView(
@@ -150,11 +151,20 @@ class _ChallengesScreenState extends State<ChallengesScreen>
       isLocked = true;
     }
 
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
       elevation: isLocked ? 1 : 3,
-      color: isLocked ? Colors.grey.shade200 : null,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: isLocked 
+          ? (isDarkMode ? Colors.grey.shade900 : Colors.grey.shade200)
+          : (isDarkMode ? const Color(0xFF1A2C24) : null), // null defaults to card theme, but let's be explicit if needed or let theme handle it.
+      // Actually standard Card defaults to white in Light, and Surface in Dark if configured.
+      // But we want our custom green.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: isDarkMode && !isLocked ? BorderSide(color: Colors.green.withOpacity(0.3)) : BorderSide.none,
+      ),
       child: Stack(
         children: [
           Padding(
@@ -177,7 +187,11 @@ class _ChallengesScreenState extends State<ChallengesScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   Text(challenge.title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
+                   Text(challenge.title, style: GoogleFonts.poppins(
+                       fontWeight: FontWeight.bold, 
+                       fontSize: 16,
+                       color: isDarkMode ? Colors.white : Colors.black
+                   )),
                    const SizedBox(height: 4),
                    Text(challenge.description, style: GoogleFonts.poppins(color: Colors.grey.shade600, fontSize: 13)),
                    const SizedBox(height: 8),

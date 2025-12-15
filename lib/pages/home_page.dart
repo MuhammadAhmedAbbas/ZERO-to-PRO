@@ -5,6 +5,7 @@ import '../modules/progress/progress_screen.dart';
 import '../modules/challenges/challenges_screen.dart';
 import '../modules/profile/profile_screen.dart';
 import '../modules/settings/settings_screen.dart';
+import '../theme_provider.dart';
 
 class HomePage extends StatelessWidget {
   final String username;
@@ -13,8 +14,9 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: Colors.green.shade50,
+      backgroundColor: isDarkMode ? Theme.of(context).scaffoldBackgroundColor : Colors.green.shade50,
       appBar: AppBar(
         title: Text(
           'Football Training Academy',
@@ -24,8 +26,17 @@ class HomePage extends StatelessWidget {
             fontSize: 20,
           ),
         ),
-        backgroundColor: Colors.green.shade800,
+        backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
+            color: isDarkMode ? Colors.greenAccent : Colors.white,
+            onPressed: () {
+              ThemeProvider().toggleTheme();
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -38,7 +49,9 @@ class HomePage extends StatelessWidget {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Colors.green.shade700, Colors.green.shade500],
+                    colors: isDarkMode 
+                        ? [const Color(0xFF1E3A2F), const Color(0xFF15251F)]
+                        : [Colors.green.shade700, Colors.green.shade500],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -85,7 +98,7 @@ class HomePage extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Colors.green.shade800,
+                  color: isDarkMode ? Colors.greenAccent : Colors.green.shade800,
                 ),
               ),
 
@@ -100,6 +113,7 @@ class HomePage extends StatelessWidget {
                 crossAxisSpacing: 15,
                 children: [
                   buildMenuButton(
+                    context: context,
                     icon: Icons.school,
                     title: "Tutorials",
                     subtitle: "Learn skills",
@@ -113,12 +127,14 @@ class HomePage extends StatelessWidget {
                     },
                   ),
                   buildMenuButton(
+                    context: context,
                     icon: Icons.sports_soccer,
                     title: "AR Training",
                     subtitle: "Interactive mode",
                     onTap: () {},
                   ),
                   buildMenuButton(
+                    context: context,
                     icon: Icons.auto_graph,
                     title: "Progress",
                     subtitle: "Your stats",
@@ -132,6 +148,7 @@ class HomePage extends StatelessWidget {
                     },
                   ),
                   buildMenuButton(
+                    context: context,
                     icon: Icons.flag,
                     title: "Challenges",
                     subtitle: "Test yourself",
@@ -145,6 +162,7 @@ class HomePage extends StatelessWidget {
                     },
                   ),
                   buildMenuButton(
+                    context: context,
                     icon: Icons.person,
                     title: "Profile",
                     subtitle: "Your account",
@@ -158,6 +176,7 @@ class HomePage extends StatelessWidget {
                     },
                   ),
                   buildMenuButton(
+                    context: context,
                     icon: Icons.settings,
                     title: "Settings",
                     subtitle: "Preferences",
@@ -179,9 +198,11 @@ class HomePage extends StatelessWidget {
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.green.shade200, width: 1),
+                  border: Border.all(
+                      color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+                      width: 1),
                 ),
                 padding: const EdgeInsets.all(15),
                 child: Column(
@@ -192,16 +213,16 @@ class HomePage extends StatelessWidget {
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.green.shade800,
+                        color: isDarkMode ? Colors.white : Colors.green.shade800,
                       ),
                     ),
                     const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildStatItem('Tutorials', '12', Colors.green),
-                        _buildStatItem('Streak', '5 days', Colors.orange),
-                        _buildStatItem('Points', '450', Colors.blue),
+                        _buildStatItem(context, 'Tutorials', '12', isDarkMode ? Colors.greenAccent : Colors.green),
+                        _buildStatItem(context, 'Streak', '5 days', Colors.orange),
+                        _buildStatItem(context, 'Points', '450', Colors.blue),
                       ],
                     ),
                   ],
@@ -214,7 +235,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(String label, String value, Color color) {
+  Widget _buildStatItem(BuildContext context, String label, String value, Color color) {
     return Column(
       children: [
         Text(
@@ -228,36 +249,48 @@ class HomePage extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
+          style: GoogleFonts.poppins(
+              fontSize: 12, 
+              color: Theme.of(context).brightness == Brightness.dark 
+                  ? Colors.grey.shade400 
+                  : Colors.grey.shade600
+          ),
         ),
       ],
     );
   }
 
   Widget buildMenuButton({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    
     return InkWell(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.green.shade100, Colors.green.shade50],
+            colors: isDarkMode 
+                ? [const Color(0xFF1A2C24), const Color(0xFF121F1A)] 
+                : [Colors.green.shade100, Colors.green.shade50],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(15),
           boxShadow: [
             BoxShadow(
-              color: Colors.green.shade200,
+              color: isDarkMode ? Colors.black45 : Colors.green.shade200,
               blurRadius: 8,
               offset: const Offset(2, 4),
             ),
           ],
-          border: Border.all(color: Colors.green.shade300, width: 1),
+          border: Border.all(
+              color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade300, 
+              width: 1),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -265,7 +298,7 @@ class HomePage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.shade700,
+                color: isDarkMode ? const Color(0xFF2C4A3E) : Colors.green.shade700,
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 32, color: Colors.white),
@@ -276,7 +309,7 @@ class HomePage extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.green.shade900,
+                color: isDarkMode ? Colors.white : Colors.green.shade900,
               ),
             ),
             const SizedBox(height: 4),
@@ -284,7 +317,7 @@ class HomePage extends StatelessWidget {
               subtitle,
               style: GoogleFonts.poppins(
                 fontSize: 12,
-                color: Colors.green.shade600,
+                color: isDarkMode ? Colors.white70 : Colors.green.shade600,
               ),
             ),
           ],

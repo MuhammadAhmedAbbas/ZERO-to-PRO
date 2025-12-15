@@ -173,16 +173,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: Text(
           "Settings",
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.green.shade800,
+        backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
       ),
-      backgroundColor: Colors.green.shade50,
+      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -265,7 +266,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         style: GoogleFonts.poppins(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Colors.green.shade800,
+          color: Theme.of(context).brightness == Brightness.dark 
+              ? Colors.white 
+              : Colors.green.shade800,
         ),
       ),
     );
@@ -278,36 +281,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required bool value,
     required Function(bool) onChanged,
   }) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 2,
+      color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
+        side: BorderSide(
+            color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+            width: 1),
       ),
       child: SwitchListTile(
         secondary: Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Colors.green.shade100,
+            color: isDarkMode ? Colors.green.shade900 : Colors.green.shade100,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: Colors.green.shade700),
+          child: Icon(icon, color: isDarkMode ? Colors.greenAccent : Colors.green.shade700),
         ),
         title: Text(
           title,
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.green.shade900,
           ),
         ),
         subtitle: Text(
           subtitle,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
           ),
         ),
         value: value,
@@ -325,29 +332,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
       {'code': 'de', 'name': 'German'},
     ];
 
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 2,
+      color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
+        side: BorderSide(
+            color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+            width: 1),
       ),
       child: ExpansionTile(
         leading: Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Colors.green.shade100,
+            color: isDarkMode ? Colors.green.shade900 : Colors.green.shade100,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(Icons.language, color: Colors.green.shade700),
+          child: Icon(Icons.language, color: isDarkMode ? Colors.greenAccent : Colors.green.shade700),
         ),
         title: Text(
           'Language',
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.green.shade900,
           ),
         ),
         subtitle: Text(
@@ -358,7 +369,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               as String,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
           ),
         ),
         children: languages.map((lang) {
@@ -368,8 +379,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               lang['name'] as String,
               style: GoogleFonts.poppins(
                 color: isSelected
-                    ? Colors.green.shade700
-                    : Colors.green.shade900,
+                    ? (isDarkMode ? Colors.greenAccent : Colors.green.shade700)
+                    : (isDarkMode ? Colors.white : Colors.green.shade900),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -393,12 +404,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required VoidCallback onTap,
     bool isDestructive = false,
   }) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 2,
+      color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
+        side: BorderSide(
+            color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+            width: 1),
       ),
       child: ListTile(
         leading: Container(
@@ -418,14 +433,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: isDestructive ? Colors.red.shade700 : Colors.green.shade900,
+            color: isDestructive 
+                ? Colors.red.shade700 
+                : (isDarkMode ? Colors.white : Colors.green.shade900),
           ),
         ),
         subtitle: Text(
           subtitle,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
           ),
         ),
         trailing: Icon(
@@ -444,36 +461,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 2,
+      color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
+        side: BorderSide(
+            color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+            width: 1),
       ),
       child: ListTile(
         leading: Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Colors.green.shade100,
+            color: isDarkMode ? Colors.green.shade900 : Colors.green.shade100,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: Colors.green.shade700),
+          child: Icon(icon, color: isDarkMode ? Colors.greenAccent : Colors.green.shade700),
         ),
         title: Text(
           title,
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.green.shade900,
           ),
         ),
         subtitle: Text(
           subtitle,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
           ),
         ),
         trailing: Icon(

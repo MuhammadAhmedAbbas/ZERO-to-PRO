@@ -76,16 +76,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: Text(
           "Profile",
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.green.shade800,
+        backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
       ),
-      backgroundColor: Colors.green.shade50,
+      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _user == null
@@ -255,11 +256,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildStatsCard() {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Card(
       elevation: 4,
+      color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
+        side: BorderSide(
+            color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+            width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -271,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.green.shade900,
+                color: isDarkMode ? Colors.white : Colors.green.shade900,
               ),
             ),
             const SizedBox(height: 16),
@@ -283,18 +288,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Completed',
                   '$_completedTutorials',
                   Colors.green,
+                  isDarkMode,
                 ),
                 _buildStatItem(
                   Icons.school,
                   'Level',
                   '${_user!.level}',
                   Colors.blue,
+                  isDarkMode,
                 ),
                 _buildStatItem(
                   Icons.stars,
                   'Total XP',
                   '${_user!.xp}',
                   Colors.amber,
+                  isDarkMode,
                 ),
               ],
             ),
@@ -332,7 +340,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStatItem(IconData icon, String label, String value, Color color) {
+  Widget _buildStatItem(IconData icon, String label, String value, Color color, bool isDarkMode) {
     return Column(
       children: [
         Icon(icon, color: color, size: 32),
@@ -342,14 +350,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: GoogleFonts.poppins(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.green.shade900,
           ),
         ),
         Text(
           label,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
           ),
         ),
       ],
@@ -401,11 +409,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required VoidCallback onTap,
     bool isDestructive = false,
   }) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Card(
       elevation: 2,
+      color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.green.shade200, width: 1),
+        side: BorderSide(
+            color: isDarkMode ? Colors.green.withOpacity(0.3) : Colors.green.shade200, 
+            width: 1),
       ),
       child: ListTile(
         leading: Container(
@@ -414,14 +426,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           decoration: BoxDecoration(
             color: isDestructive
                 ? Colors.red.shade100
-                : Colors.green.shade100,
+                : (isDarkMode ? Colors.green.shade900 : Colors.green.shade100),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             icon,
             color: isDestructive
                 ? Colors.red.shade700
-                : Colors.green.shade700,
+                : (isDarkMode ? Colors.greenAccent : Colors.green.shade700),
           ),
         ),
         title: Text(
@@ -431,7 +443,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontWeight: FontWeight.w600,
             color: isDestructive
                 ? Colors.red.shade700
-                : Colors.green.shade900,
+                : (isDarkMode ? Colors.white : Colors.green.shade900),
           ),
         ),
         trailing: Icon(

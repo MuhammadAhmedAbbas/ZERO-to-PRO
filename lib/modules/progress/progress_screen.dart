@@ -53,13 +53,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
        overallPercent = totalP / _progressList.length;
     }
 
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: Text("My Progress", style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.green.shade800,
+        backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
       ),
-      backgroundColor: Colors.green.shade50,
+      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -70,25 +71,29 @@ class _ProgressScreenState extends State<ProgressScreen> {
             const SizedBox(height: 20),
 
             // 2. Skill-wise Progress
-            Text("Skill Progress", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+            // 2. Skill-wise Progress
+            Text("Skill Progress", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
             const SizedBox(height: 10),
             Column(children: _progressList.map((p) => _buildSkillProgressBar(p)).toList()),
             const SizedBox(height: 20),
 
             // 3. Difficulty Levels
-            Text("Difficulty Levels", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+            // 3. Difficulty Levels
+            Text("Difficulty Levels", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
             const SizedBox(height: 10),
             _buildDifficultySection(),
             const SizedBox(height: 20),
             
             // 4. AR Stats
-            Text("AR Practice Stats", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+            // 4. AR Stats
+            Text("AR Practice Stats", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
             const SizedBox(height: 10),
             _buildARStatsGrid(),
             const SizedBox(height: 20),
 
             // 6. Badges
-            Text("Badges & Achievements", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+            // 6. Badges
+            Text("Badges & Achievements", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
             const SizedBox(height: 10),
             _buildBadgesGrid(),
             const SizedBox(height: 40),
@@ -137,7 +142,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(p.category, style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+              Text(p.category, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
               Text("${p.percentage.toInt()}%", style: GoogleFonts.poppins(color: Colors.grey.shade600)),
             ],
           ),
@@ -185,16 +190,24 @@ class _ProgressScreenState extends State<ProgressScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: unlocked ? Colors.white : Colors.grey.shade200,
+          color: unlocked 
+              ? (Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1A2C24) : Colors.white) 
+              : (Theme.of(context).brightness == Brightness.dark ? Colors.grey.shade900 : Colors.grey.shade200),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: unlocked ? Colors.green.shade200 : Colors.transparent),
+          border: Border.all(color: unlocked 
+              ? (Theme.of(context).brightness == Brightness.dark ? Colors.green.withOpacity(0.3) : Colors.green.shade200) 
+              : Colors.transparent),
         ),
         child: Column(
           children: [
             Icon(unlocked ? Icons.lock_open : Icons.lock, color: unlocked ? Colors.green : Colors.grey),
             const SizedBox(height: 8),
-            Text(title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12, color: unlocked ? Colors.black : Colors.grey)),
-            Text(count, style: GoogleFonts.poppins(fontSize: 12, color: unlocked ? Colors.green.shade700 : Colors.grey)),
+            Text(title, style: GoogleFonts.poppins(
+                fontWeight: FontWeight.bold, 
+                fontSize: 12, 
+                color: unlocked ? (Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black) : Colors.grey
+            )),
+            Text(count, style: GoogleFonts.poppins(fontSize: 12, color: unlocked ? (Theme.of(context).brightness == Brightness.dark ? Colors.greenAccent : Colors.green.shade700) : Colors.grey)),
           ],
         ),
       ),
@@ -218,16 +231,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Widget _buildStatBox(String label, String value) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1A2C24) : Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4)],
+        border: isDarkMode ? Border.all(color: Colors.green.withOpacity(0.3)) : null,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(value, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green.shade800)),
+          Text(value, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 18, color: isDarkMode ? Colors.greenAccent : Colors.green.shade800)),
           Text(label, style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey)),
         ],
       ),
@@ -258,7 +273,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               child: const Icon(Icons.emoji_events, color: Colors.amber, size: 30), // Placeholder for image asset
             ),
             const SizedBox(height: 4),
-            Text(b.name, textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold)),
+            Text(b.name, textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
           ],
         );
       },

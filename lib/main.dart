@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/AuthChoiceScreen.dart';
 import 'pages/home_page.dart';
 import 'services/auth_service.dart';
-import 'services/sync_service.dart'; // Keep for now as AuthWrapper uses it, but logic needs check
+import 'theme_provider.dart';
 
 Future<void> main() async {
   try {
@@ -31,11 +31,35 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Football Training App',
-      theme: ThemeData(primarySwatch: Colors.green, useMaterial3: true),
-      home: const AuthWrapper(),
+    final themeProvider = ThemeProvider();
+    
+    return ListenableBuilder(
+      listenable: themeProvider,
+      builder: (context, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Football Training App',
+          theme: ThemeData(
+            primarySwatch: Colors.green,
+            useMaterial3: true,
+            brightness: Brightness.light,
+          ),
+          darkTheme: ThemeData(
+            primarySwatch: Colors.green,
+            useMaterial3: true,
+            brightness: Brightness.dark,
+            // Midnight Green Background
+            scaffoldBackgroundColor: const Color(0xFF0F1A15), 
+            cardColor: const Color(0xFF1A2C24),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFF0F1A15),
+              elevation: 0,
+            ),
+          ),
+          themeMode: themeProvider.themeMode,
+          home: const AuthWrapper(),
+        );
+      },
     );
   }
 }
