@@ -8,97 +8,93 @@ class ChallengeService {
 
   Future<List<ChallengeModel>> getDailyChallenges() async {
     final userId = _authService.currentUserId;
-    print("ChallengeService: getDailyChallenges called. UserId: $userId");
-    
     if (userId == null) {
-      print("ChallengeService: UserId is null, returning empty list.");
-      return [];
+      throw Exception("User not logged in");
     }
 
-    try {
-      final now = DateTime.now();
+    final now = DateTime.now();
+    
+    // Fetch existing daily challenges for user
+    final response = await _supabase
+        .from('challenges')
+        .select()
+        .eq('user_id', userId)
+        .eq('type', 'daily');
+
+    final List<dynamic> data = response as List<dynamic>;
+    bool needsGeneration = false;
+
+    if (data.isEmpty) {
+      needsGeneration = true;
+    } else {
+      final firstChallenge = data.first;
+      final createdAtStr = firstChallenge['created_at'] as String?;
       
-      print("ChallengeService: Querying Supabase for daily challenges...");
-      // Fetch existing daily challenges for user
-      final response = await _supabase
+      if (createdAtStr != null) {
+          final lastCreated = DateTime.parse(createdAtStr);
+          if (lastCreated.day != now.day || lastCreated.month != now.month || lastCreated.year != now.year) {
+            await _supabase.from('challenges').delete().eq('user_id', userId).eq('type', 'daily');
+            needsGeneration = true;
+          }
+      } else {
+          needsGeneration = true;
+      }
+    }
+
+    if (needsGeneration) {
+      await _generateDailyChallenges(userId);
+      // Fetch again
+      final newResponse = await _supabase
           .from('challenges')
           .select()
           .eq('user_id', userId)
           .eq('type', 'daily');
-
-      print("ChallengeService: Supabase response length: ${(response as List).length}");
-      final List<dynamic> data = response as List<dynamic>;
-      bool needsGeneration = false;
-
-      if (data.isEmpty) {
-        print("ChallengeService: No challenges found. Flagging for generation.");
-        needsGeneration = true;
-      } else {
-        final firstChallenge = data.first;
-        print("ChallengeService: First challenge: $firstChallenge");
-        final createdAtStr = firstChallenge['created_at'] as String?;
-        
-        if (createdAtStr != null) {
-           final lastCreated = DateTime.parse(createdAtStr);
-           print("ChallengeService: Last created: $lastCreated, Now: $now");
-           if (lastCreated.day != now.day || lastCreated.month != now.month || lastCreated.year != now.year) {
-             print("ChallengeService: Challenges are old. Deleting old ones...");
-             await _supabase.from('challenges').delete().eq('user_id', userId).eq('type', 'daily');
-             needsGeneration = true;
-           }
-        } else {
-           print("ChallengeService: createdAt is null. Regenerating.");
-           needsGeneration = true;
-        }
-      }
-
-      if (needsGeneration) {
-        print("ChallengeService: Generating new daily challenges...");
-        await _generateDailyChallenges(userId);
-        // Fetch again
-        final newResponse = await _supabase
-            .from('challenges')
-            .select()
-            .eq('user_id', userId)
-            .eq('type', 'daily');
-        print("ChallengeService: New challenges fetched: ${(newResponse as List).length}");
-        return (newResponse as List).map((m) => ChallengeModel.fromMap(m)).toList();
-      }
-
-      return data.map((m) => ChallengeModel.fromMap(m)).toList();
-    } catch (e) {
-      print("ChallengeService: ERROR getting daily challenges: $e");
-      return [];
+      return (newResponse as List).map((m) => ChallengeModel.fromMap(m)).toList();
     }
+
+    return data.map((m) => ChallengeModel.fromMap(m)).toList();
   }
 
   Future<List<ChallengeModel>> getWeeklyChallenges() async {
     final userId = _authService.currentUserId;
     if (userId == null) return [];
     
-    try {
-      final response = await _supabase
+    final response = await _supabase
+        .from('challenges')
+        .select()
+        .eq('user_id', userId)
+        .eq('type', 'weekly');
+    
+    final List<dynamic> data = response as List<dynamic>;
+    bool needsGeneration = false;
+
+    if (data.isEmpty) {
+        needsGeneration = true;
+    } else {
+        final firstChallenge = data.first;
+        final createdAtStr = firstChallenge['created_at'] as String?;
+        
+        if (createdAtStr != null) {
+           final lastCreated = DateTime.parse(createdAtStr);
+           final diff = DateTime.now().difference(lastCreated).inDays;
+           if (diff >= 7) {
+             // Reset if older than 7 days
+             await _supabase.from('challenges').delete().eq('user_id', userId).eq('type', 'weekly');
+             needsGeneration = true;
+           }
+        }
+    }
+
+    if (needsGeneration) {
+        await _generateWeeklyChallenges(userId);
+        final newResponse = await _supabase
           .from('challenges')
           .select()
           .eq('user_id', userId)
           .eq('type', 'weekly');
-      
-      final List<dynamic> data = response as List<dynamic>;
-
-      if (data.isEmpty) {
-         await _generateWeeklyChallenges(userId);
-         final newResponse = await _supabase
-            .from('challenges')
-            .select()
-            .eq('user_id', userId)
-            .eq('type', 'weekly');
-         return (newResponse as List).map((m) => ChallengeModel.fromMap(m)).toList();
-      }
-      return data.map((m) => ChallengeModel.fromMap(m)).toList();
-    } catch (e) {
-      print("Error getting weekly challenges: $e");
-      return [];
+        return (newResponse as List).map((m) => ChallengeModel.fromMap(m)).toList();
     }
+    return data.map((m) => ChallengeModel.fromMap(m)).toList();
   }
 
   Future<void> _generateDailyChallenges(String userId) async {
@@ -141,7 +137,7 @@ class ChallengeService {
          'category': c.category,
          'time_limit': c.timeLimit,
          'created_at': c.createdAt,
-         'is_completed': false,
+         'is_completed': 0,
        };
     }).toList();
 
@@ -188,7 +184,7 @@ class ChallengeService {
          'category': c.category,
          'target_score': c.targetScore,
          'created_at': c.createdAt,
-         'is_completed': false,
+         'is_completed': 0,
        };
     }).toList();
 
@@ -201,7 +197,7 @@ class ChallengeService {
     
     try {
       await _supabase.from('challenges').update({
-        'is_completed': true
+        'is_completed': 1
       }).eq('id', challengeId);
     } catch (e) {
       print("Error marking challenge complete: $e");

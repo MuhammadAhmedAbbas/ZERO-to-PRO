@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'progress_model.dart';
 import 'progress_service.dart';
-import 'badge_model.dart'; // Ensure you have this
+import 'badge_model.dart';
 import '../../services/auth_service.dart';
 
 class ProgressScreen extends StatefulWidget {
@@ -18,6 +18,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   Map<String, dynamic> _userStats = {};
   List<BadgeModel> _badges = [];
   bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -26,23 +27,63 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
-    final progress = await _progressService.getProgress();
-    final stats = await _progressService.getUserStats();
-    final badges = await _progressService.getBadges();
-    
+    if (!mounted) return;
     setState(() {
-      _progressList = progress;
-      _userStats = stats;
-      _badges = badges;
-      _isLoading = false;
+      _isLoading = true;
+      _errorMessage = null;
     });
+
+    try {
+      // Parallel fetch for speed
+      final results = await Future.wait([
+        _progressService.getProgress(),
+        _progressService.getUserStats(),
+        _progressService.getBadges(),
+      ]);
+
+      if (mounted) {
+        setState(() {
+          _progressList = results[0] as List<ProgressModel>;
+          _userStats = results[1] as Map<String, dynamic>;
+          _badges = results[2] as List<BadgeModel>;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = "Failed to load progress. Please check your connection.";
+        });
+        print("Error loading progress data: $e");
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    
+    if (_errorMessage != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+               const Icon(Icons.error_outline, size: 48, color: Colors.red),
+               const SizedBox(height: 16),
+               Text(_errorMessage!, style: GoogleFonts.poppins()),
+               const SizedBox(height: 16),
+               ElevatedButton(
+                 onPressed: _loadData,
+                 child: const Text("Retry"),
+               )
+            ],
+          ),
+        )
+      );
     }
 
     final int currentStreak = _userStats['currentStreak'] ?? 0;
@@ -60,6 +101,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
       ),
+<<<<<<< HEAD
       backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -98,6 +140,49 @@ class _ProgressScreenState extends State<ProgressScreen> {
             _buildBadgesGrid(),
             const SizedBox(height: 40),
           ],
+=======
+      backgroundColor: Colors.green.shade50,
+      body: RefreshIndicator(
+        onRefresh: _loadData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(), // Allow refresh even if empty
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Summary Card (Streak & Overall)
+              _buildSummaryCard(currentStreak, overallPercent),
+              const SizedBox(height: 20),
+
+              // 2. Skill-wise Progress
+              Text("Skill Progress", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              if (_progressList.isEmpty)
+                 const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No progress data yet.")))
+              else
+                 Column(children: _progressList.map((p) => _buildSkillProgressBar(p)).toList()),
+              const SizedBox(height: 20),
+
+              // 3. Difficulty Levels
+              Text("Difficulty Levels", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              _buildDifficultySection(),
+              const SizedBox(height: 20),
+              
+              // 4. AR Stats
+              Text("AR Practice Stats", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              _buildARStatsGrid(),
+              const SizedBox(height: 20),
+
+              // 6. Badges
+              Text("Badges & Achievements", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              _buildBadgesGrid(),
+              const SizedBox(height: 40),
+            ],
+          ),
+>>>>>>> c96ed2b (Initial commit: Added Flutter AR Football Training App)
         ),
       ),
     );

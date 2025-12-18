@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeProvider = ThemeProvider();
-    
+
     return ListenableBuilder(
       listenable: themeProvider,
       builder: (context, child) {
@@ -49,7 +49,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
             brightness: Brightness.dark,
             // Midnight Green Background
-            scaffoldBackgroundColor: const Color(0xFF0F1A15), 
+            scaffoldBackgroundColor: const Color(0xFF0F1A15),
             cardColor: const Color(0xFF1A2C24),
             appBarTheme: const AppBarTheme(
               backgroundColor: Color(0xFF0F1A15),

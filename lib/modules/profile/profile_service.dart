@@ -83,14 +83,14 @@ class ProfileService {
 
     try {
       // Assuming 'user_progress' is also on Supabase now
+      // Assuming 'user_progress' is also on Supabase now
       final response = await _supabase
           .from('user_progress')
-          .select('count')
-          .eq('userId', userId)
-          .eq('completed', true)
-          .count();
+          .count(CountOption.exact)
+          .eq('user_id', userId)
+          .eq('completed', 1);
       
-      return response.count;
+      return response;
     } catch (e) {
       print("Error getting completed tutorials count: $e");
       return 0;

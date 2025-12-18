@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'settings_model.dart';
 import 'settings_service.dart';
-import '../../database/db_helper.dart';
 import '../../services/auth_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -15,6 +15,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final SettingsService _settingsService = SettingsService();
   final AuthService _authService = AuthService();
+  final _supabase = Supabase.instance.client;
   SettingsModel _settings = SettingsModel();
   bool _isLoading = true;
 
@@ -65,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'This will delete all your progress, challenges, and profile data. This action cannot be undone.',
+          'This will delete all your progress, challenges, and profile data from the cloud. This action cannot be undone.',
           style: GoogleFonts.poppins(),
         ),
         actions: [
@@ -86,37 +87,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (confirm == true) {
       final userId = _authService.currentUserId;
-      final dbHelper = DBHelper();
-      final db = await dbHelper.db;
+      if (userId == null) return;
 
-      if (userId != null) {
-        await db.delete(
-          'user_progress',
-          where: 'userId = ?',
-          whereArgs: [userId],
-        );
-        await db.delete('challenges', where: 'userId = ?', whereArgs: [userId]);
-        await db.delete(
-          'user_profile',
-          where: 'userId = ?',
-          whereArgs: [userId],
-        );
-      } else {
-        await db.delete('user_progress');
-        await db.delete('challenges');
-        await db.delete('user_profile');
-      }
+      try {
+        // Delete from Supabase
+        await _supabase.from('user_progress').delete().eq('user_id', userId);
+        await _supabase.from('challenges').delete().eq('user_id', userId);
+        await _supabase.from('user_stats').delete().eq('user_id', userId);
+        await _supabase.from('badges').delete().eq('user_id', userId);
+        // Maybe keep profile or reset XP? 
+        // Requirement says "Clear Data", usually implies progress reset.
+        await _supabase.from('user_profile').update({
+          'xp': 0,
+          'level': 1
+        }).eq('user_id', userId);
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'All data cleared successfully',
-              style: GoogleFonts.poppins(),
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'All data cleared successfully',
+                style: GoogleFonts.poppins(),
+              ),
+              backgroundColor: Colors.green.shade700,
             ),
-            backgroundColor: Colors.green.shade700,
-          ),
-        );
+          );
+        }
+      } catch (e) {
+         if (mounted) {
+           ScaffoldMessenger.of(context).showSnackBar(
+             SnackBar(content: Text('Error clearing data: $e'), backgroundColor: Colors.red)
+           );
+         }
       }
     }
   }

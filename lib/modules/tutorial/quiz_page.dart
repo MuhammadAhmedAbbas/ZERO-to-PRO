@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../database/db_helper.dart';
-import '../../services/auth_service.dart';
 import 'tutorial_model.dart';
+import '../progress/progress_service.dart';
+import '../profile/profile_service.dart';
 
 class QuizPage extends StatefulWidget {
   final Tutorial tutorial;
@@ -17,8 +17,10 @@ class _QuizPageState extends State<QuizPage> {
   int _currentQuestionIndex = 0;
   int _score = 0;
   bool _isCompleted = false;
-  final AuthService _authService = AuthService();
-  final DBHelper _dbHelper = DBHelper();
+  
+  // Use services instead of raw DB
+  final ProgressService _progressService = ProgressService();
+  final ProfileService _profileService = ProfileService();
 
   void _answerQuestion(int selectedIndex) {
     if (_isCompleted) return;
@@ -46,49 +48,20 @@ class _QuizPageState extends State<QuizPage> {
 
     // If passed (more than 50%), mark as complete
     if (_score >= (widget.tutorial.quiz.length / 2)) {
-      final userId = _authService.currentUserId;
-      if (userId != null) {
-        final db = await _dbHelper.db;
-
-        // Check if already completed
-        final existing = await db.query(
-          'user_progress',
-          where: 'userId = ? AND tutorialId = ?',
-          whereArgs: [userId, widget.tutorial.id],
-        );
-
-        if (existing.isEmpty) {
-          // Add completion
-          await db.insert('user_progress', {
-            'userId': userId,
-            'tutorialId': widget.tutorial.id,
-            'completed': 1,
-          });
-
-          // Add XP
-          final userProfile = await db.query(
-            'user_profile',
-            where: 'userId = ?',
-            whereArgs: [userId],
-          );
-
-          if (userProfile.isNotEmpty) {
-            int currentXp = userProfile.first['xp'] as int;
-            int currentLevel = userProfile.first['level'] as int;
-
-            int newXp = currentXp + 50; // 50 XP per tutorial
-            // Simple level up logic: level up every 1000 XP
-            int newLevel = (newXp / 1000).floor() + 1;
-
-            await db.update(
-              'user_profile',
-              {'xp': newXp, 'level': newLevel},
-              where: 'userId = ?',
-              whereArgs: [userId],
-            );
-          }
-        }
-      }
+       try {
+         // Update progress
+         await _progressService.updateProgress(widget.tutorial.id);
+         
+         // Update XP
+         // 50 XP per tutorial, assume ProfileService handles logic or add simple method if needed.
+         // ProgressService's updateProgress might handle basic XP if logic was there, but it wasn't.
+         // Let's call addXP directly.
+         await _profileService.addXP(50);
+         
+         print("Quiz passed. Progress updated.");
+       } catch (e) {
+         print("Error updating progress after quiz: $e");
+       }
     }
   }
 
@@ -97,7 +70,7 @@ class _QuizPageState extends State<QuizPage> {
     if (_isCompleted) {
       return Scaffold(
         appBar: AppBar(
-          title: Text("Quiz Results"),
+          title: const Text("Quiz Results"),
           backgroundColor: Colors.green.shade800,
         ),
         body: Center(
@@ -115,7 +88,7 @@ class _QuizPageState extends State<QuizPage> {
                       ? Colors.amber
                       : Colors.grey,
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Text(
                   _score >= (widget.tutorial.quiz.length / 2)
                       ? "Congratulations!"
@@ -126,21 +99,21 @@ class _QuizPageState extends State<QuizPage> {
                     color: Colors.green.shade900,
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
                   "You scored $_score / ${widget.tutorial.quiz.length}",
                   style: GoogleFonts.poppins(fontSize: 18),
                 ),
-                SizedBox(height: 30),
+                const SizedBox(height: 30),
                 ElevatedButton(
                   onPressed: () {
                     Navigator.pop(context);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green.shade800,
-                    padding: EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                   ),
-                  child: Text("Back to Tutorial"),
+                  child: const Text("Back to Tutorial"),
                 ),
               ],
             ),
@@ -168,7 +141,7 @@ class _QuizPageState extends State<QuizPage> {
                 color: Colors.grey.shade600,
               ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Text(
               question['question'],
               style: GoogleFonts.poppins(
@@ -177,17 +150,17 @@ class _QuizPageState extends State<QuizPage> {
                 color: Colors.green.shade900,
               ),
             ),
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
             ...List.generate(question['options'].length, (index) {
               return Container(
-                margin: EdgeInsets.only(bottom: 12),
+                margin: const EdgeInsets.only(bottom: 12),
                 child: ElevatedButton(
                   onPressed: () => _answerQuestion(index),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.green.shade900,
                     elevation: 2,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                       side: BorderSide(color: Colors.green.shade200),

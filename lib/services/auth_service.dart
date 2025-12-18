@@ -70,3 +70,4 @@ class AuthService {
   bool get isLoggedIn => Supabase.instance.client.auth.currentUser != null;
 }
 
+
