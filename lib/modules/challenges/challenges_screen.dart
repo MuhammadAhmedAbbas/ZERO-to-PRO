@@ -214,178 +214,93 @@ class _ChallengesScreenState extends State<ChallengesScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-<<<<<<< HEAD
-                   Text(challenge.title, style: GoogleFonts.poppins(
-                       fontWeight: FontWeight.bold, 
-                       fontSize: 16,
-                       color: isDarkMode ? Colors.white : Colors.black
-                   )),
-                   const SizedBox(height: 4),
-                   Text(challenge.description, style: GoogleFonts.poppins(color: Colors.grey.shade600, fontSize: 13)),
-                   const SizedBox(height: 8),
-                   Row(
-                     children: [
-                       Icon(Icons.bolt, size: 16, color: Colors.amber.shade800),
-                       Text("${challenge.rewardPoints} XP", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.amber.shade900)),
-                       if (challenge.timeLimit != null) ...[
-                         const SizedBox(width: 10),
-                         Icon(Icons.timer, size: 16, color: Colors.blue.shade700),
-                         Text("${(challenge.timeLimit! / 60).toStringAsFixed(0)} mins", style: GoogleFonts.poppins(fontSize: 12, color: Colors.blue.shade800)),
-                       ]
-                     ],
-                   )
-                ],
-              ),
-            ),
-            if (challenge.isCompleted)
-              const Icon(Icons.check_circle, color: Colors.green, size: 30)
-            else
-              Column(
-                children: [
-                   ElevatedButton(
-                    onPressed: () {
-                      if (challenge.category == 'AR') {
-                         showDialog(
-                           context: context, 
-                           builder: (c) => AlertDialog(
-                             title: const Text("AR Module"),
-                             content: const Text("Navigating to AR Practice Mode... (Mock)"),
-                             actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text("OK"))]
-                           )
-                         );
-                      } else {
-                         // Navigate to Tutorial
-                         // Find tutorial ID based on category? roughly navigating to first tutorial of that category for now
-                         // In a real app, challenge would have `associatedTutorialId`.
-                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Starting Challenge: Navigating to related tutorial...")));
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade700,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      minimumSize: const Size(0, 0)
+
+                    Row(
+                      children: [
+                        Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: iconColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(iconData, color: iconColor, size: 28),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(challenge.title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
+                              const SizedBox(height: 4),
+                              Text(challenge.description, style: GoogleFonts.poppins(color: Colors.grey.shade600, fontSize: 13)),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(Icons.bolt, size: 16, color: Colors.amber.shade800),
+                                  Text("${challenge.rewardPoints} XP", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.amber.shade900)),
+                                  if (challenge.timeLimit != null) ...[
+                                    const SizedBox(width: 10),
+                                    Icon(Icons.timer, size: 16, color: Colors.blue.shade700),
+                                    Text("${(challenge.timeLimit! / 60).toStringAsFixed(0)} mins", style: GoogleFonts.poppins(fontSize: 12, color: Colors.blue.shade800)),
+                                  ]
+                                ],
+                              )
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    child: Text("Start", style: GoogleFonts.poppins(fontSize: 12, color: Colors.white)),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: () => _markAsDone(challenge),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.green.shade700,
-                      side: BorderSide(color: Colors.green.shade700),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      minimumSize: const Size(0, 0)
-                    ),
-                    child: Text("Done", style: GoogleFonts.poppins(fontSize: 12)),
-                  ),
-                ],
-              )
-          ],
+                    const SizedBox(height: 16),
+                    if (challenge.isCompleted)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          const Icon(Icons.check_circle, color: Colors.green),
+                          const SizedBox(width: 8),
+                          Text("Completed", style: GoogleFonts.poppins(color: Colors.green, fontWeight: FontWeight.bold)),
+                        ],
+                      )
+                    else
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          ElevatedButton(
+                            onPressed: () {
+                               if (challenge.category == 'AR') {
+                                 Navigator.push(
+                                   context,
+                                   MaterialPageRoute(builder: (context) => const ARTrainingScreen()),
+                                 );
+                               } else {
+                                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Starting Challenge...")));
+                               }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue.shade700,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            ),
+                            child: Text("Start", style: GoogleFonts.poppins(fontSize: 12)),
+                          ),
+                          const SizedBox(width: 10),
+                          OutlinedButton(
+                            onPressed: () => _markComplete(challenge),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.green.shade700,
+                              side: BorderSide(color: Colors.green.shade700),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            ),
+                            child: Text("Mark Done", style: GoogleFonts.poppins(fontSize: 12)),
+                          ),
+                        ],
+                      )
+                  ],
                 ),
               ),
             ),
-
-          if (isLocked)
-            Positioned.fill(
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-=======
-                  Row(
->>>>>>> c96ed2b (Initial commit: Added Flutter AR Football Training App)
-                    children: [
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: iconColor.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(iconData, color: iconColor, size: 28),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(challenge.title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
-                            const SizedBox(height: 4),
-                            Text(challenge.description, style: GoogleFonts.poppins(color: Colors.grey.shade600, fontSize: 13)),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Icon(Icons.bolt, size: 16, color: Colors.amber.shade800),
-                                Text("${challenge.rewardPoints} XP", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.amber.shade900)),
-                                if (challenge.timeLimit != null) ...[
-                                  const SizedBox(width: 10),
-                                  Icon(Icons.timer, size: 16, color: Colors.blue.shade700),
-                                  Text("${(challenge.timeLimit! / 60).toStringAsFixed(0)} mins", style: GoogleFonts.poppins(fontSize: 12, color: Colors.blue.shade800)),
-                                ]
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (challenge.isCompleted)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const Icon(Icons.check_circle, color: Colors.green),
-                        const SizedBox(width: 8),
-                        Text("Completed", style: GoogleFonts.poppins(color: Colors.green, fontWeight: FontWeight.bold)),
-                      ],
-                    )
-                  else
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                             if (challenge.category == 'AR') {
-                               Navigator.push(
-                                 context,
-                                 MaterialPageRoute(builder: (context) => const ARTrainingScreen()),
-                               );
-                             } else {
-                               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Starting Challenge...")));
-                             }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade700,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          ),
-                          child: Text("Start", style: GoogleFonts.poppins(fontSize: 12)),
-                        ),
-                        const SizedBox(width: 10),
-                        OutlinedButton(
-                          onPressed: () => _markComplete(challenge),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.green.shade700,
-                            side: BorderSide(color: Colors.green.shade700),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          ),
-                          child: Text("Mark Done", style: GoogleFonts.poppins(fontSize: 12)),
-                        ),
-                      ],
-                    )
-                ],
-              ),
-            ),
-          ),
           if (isLocked)
             Positioned.fill(
               child: Container(

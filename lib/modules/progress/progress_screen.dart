@@ -101,47 +101,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
       ),
-<<<<<<< HEAD
       backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Summary Card (Streak & Overall)
-            _buildSummaryCard(currentStreak, overallPercent),
-            const SizedBox(height: 20),
-
-            // 2. Skill-wise Progress
-            // 2. Skill-wise Progress
-            Text("Skill Progress", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
-            const SizedBox(height: 10),
-            Column(children: _progressList.map((p) => _buildSkillProgressBar(p)).toList()),
-            const SizedBox(height: 20),
-
-            // 3. Difficulty Levels
-            // 3. Difficulty Levels
-            Text("Difficulty Levels", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
-            const SizedBox(height: 10),
-            _buildDifficultySection(),
-            const SizedBox(height: 20),
-            
-            // 4. AR Stats
-            // 4. AR Stats
-            Text("AR Practice Stats", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
-            const SizedBox(height: 10),
-            _buildARStatsGrid(),
-            const SizedBox(height: 20),
-
-            // 6. Badges
-            // 6. Badges
-            Text("Badges & Achievements", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
-            const SizedBox(height: 10),
-            _buildBadgesGrid(),
-            const SizedBox(height: 40),
-          ],
-=======
-      backgroundColor: Colors.green.shade50,
       body: RefreshIndicator(
         onRefresh: _loadData,
         child: SingleChildScrollView(
@@ -155,7 +115,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 20),
 
               // 2. Skill-wise Progress
-              Text("Skill Progress", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text("Skill Progress", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
               const SizedBox(height: 10),
               if (_progressList.isEmpty)
                  const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No progress data yet.")))
@@ -164,25 +124,24 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 20),
 
               // 3. Difficulty Levels
-              Text("Difficulty Levels", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text("Difficulty Levels", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
               const SizedBox(height: 10),
               _buildDifficultySection(),
               const SizedBox(height: 20),
               
               // 4. AR Stats
-              Text("AR Practice Stats", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text("AR Practice Stats", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
               const SizedBox(height: 10),
               _buildARStatsGrid(),
               const SizedBox(height: 20),
 
               // 6. Badges
-              Text("Badges & Achievements", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text("Badges & Achievements", style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: isDarkMode ? Colors.white : Colors.black)),
               const SizedBox(height: 10),
               _buildBadgesGrid(),
               const SizedBox(height: 40),
             ],
           ),
->>>>>>> c96ed2b (Initial commit: Added Flutter AR Football Training App)
         ),
       ),
     );
