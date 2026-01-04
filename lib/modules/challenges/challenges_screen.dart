@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'challenge_service.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'challenge_repository.dart';
 import 'challenge_model.dart';
 import '../profile/profile_service.dart';
 import '../ar/ar_training_screen.dart';
@@ -14,7 +15,7 @@ class ChallengesScreen extends StatefulWidget {
 
 class _ChallengesScreenState extends State<ChallengesScreen>
     with SingleTickerProviderStateMixin {
-  final ChallengeService _challengeService = ChallengeService();
+  final ChallengeRepository _challengeRepository = ChallengeRepository();
   final ProfileService _profileService = ProfileService();
   late TabController _tabController;
   
@@ -39,21 +40,42 @@ class _ChallengesScreenState extends State<ChallengesScreen>
 
   Future<void> _loadChallenges() async {
     if (!mounted) return;
+    
+    // Check connectivity for Snackbar check
+    final connectivityResult = await (Connectivity().checkConnectivity());
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+        if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Working offline - showing last saved data")),
+            );
+        }
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final daily = await _challengeService.getDailyChallenges();
-      final weekly = await _challengeService.getWeeklyChallenges();
-      final user = await _profileService.getUser();
+      final daily = await _challengeRepository.getDailyChallenges();
+      final weekly = await _challengeRepository.getWeeklyChallenges();
+      // Profile service might fail if offline and not cached logic implemented there separately
+      // For now we wrap in try/catch independently or assume profile is cached elsewhere (it's not part of this task, but we should handle it gracefully)
+      
+      int userLevel = 1;
+      try {
+           final user = await _profileService.getUser();
+           userLevel = user?.level ?? 1;
+      } catch (e) {
+          print("Profile fetch failed (likely offline): $e");
+          // Keep default if fail
+      }
 
       if (mounted) {
         setState(() {
           _dailyChallenges = daily;
           _weeklyChallenges = weekly;
-          _userLevel = user?.level ?? 1;
+          _userLevel = userLevel;
           _isLoading = false;
         });
       }
@@ -75,7 +97,7 @@ class _ChallengesScreenState extends State<ChallengesScreen>
   Future<void> _markComplete(ChallengeModel challenge) async {
     if (challenge.id == null) return;
     try {
-      await _challengeService.markCompleted(challenge.id!);
+      await _challengeRepository.markCompleted(challenge.id!);
       await _profileService.addXP(challenge.rewardPoints);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -266,23 +288,32 @@ class _ChallengesScreenState extends State<ChallengesScreen>
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           ElevatedButton(
-                            onPressed: () {
-                               if (challenge.category == 'AR') {
-                                 Navigator.push(
-                                   context,
-                                   MaterialPageRoute(builder: (context) => const ARTrainingScreen()),
-                                 );
-                               } else {
-                                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Starting Challenge...")));
-                               }
-                            },
+                            onPressed: _challengeRepository.isChallengeInProgress(challenge.title) 
+                                ? null 
+                                : () {
+                                   setState(() {
+                                       _challengeRepository.setChallengeInProgress(challenge.title);
+                                   });
+                                   if (challenge.category == 'AR') {
+                                     Navigator.push(
+                                       context,
+                                       MaterialPageRoute(builder: (context) => const ARTrainingScreen()),
+                                     );
+                                   } 
+                                   // Note: No snackbar needed if the text updates immediately, but we can keep it if desired.
+                                },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue.shade700,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             ),
-                            child: Text("Start", style: GoogleFonts.poppins(fontSize: 12)),
+                            child: Text(
+                                _challengeRepository.isChallengeInProgress(challenge.title) 
+                                    ? "In Progress" 
+                                    : "Start Challenge", 
+                                style: GoogleFonts.poppins(fontSize: 12)
+                            ),
                           ),
                           const SizedBox(width: 10),
                           OutlinedButton(

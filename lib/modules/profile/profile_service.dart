@@ -1,10 +1,12 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:hive/hive.dart';
 import 'profile_model.dart';
 import '../../services/auth_service.dart';
 
 class ProfileService {
   final AuthService _authService = AuthService();
   final _supabase = Supabase.instance.client;
+  final Box<ProfileModel> _profileBox = Hive.box<ProfileModel>('user_profile_box');
 
   Future<ProfileModel?> getUser() async {
     final userId = _authService.currentUserId;
@@ -25,14 +27,31 @@ class ProfileService {
         // If Supabase returns 'user_id', we might need to map it if ProfileModel uses it? 
         // ProfileModel uses 'id' (int) and doesn't store 'userId' (String UUID) explicitly in fields?
         // Wait, ProfileModel has 'id' (int) which is likely the SQLite ID.
+        // ProfileModel uses 'id' (int) and doesn't store 'userId' (String UUID) explicitly in fields?
+        // Wait, ProfileModel has 'id' (int) which is likely the SQLite ID.
         // We should ignore the ID for now or map user_id if needed.
-        return ProfileModel.fromMap(data);
+        final profile = ProfileModel.fromMap(data);
+        
+        // Cache profile
+        await _profileBox.put('current_user', profile);
+        return profile;
       } else {
         print("ProfileService: User not found in Supabase.");
       }
     } catch (e) {
       print("ProfileService: Error fetching user: $e");
+      // Fallback to cache
+      if (_profileBox.containsKey('current_user')) {
+          print("ProfileService: Returning cached profile.");
+          return _profileBox.get('current_user');
+      }
     }
+    
+    // Fallback to cache if null
+     if (_profileBox.containsKey('current_user')) {
+          print("ProfileService: Returning cached profile (fallback).");
+          return _profileBox.get('current_user');
+      }
 
     return null;
   }
@@ -59,6 +78,8 @@ class ProfileService {
     
     try {
       await _supabase.from('user_profile').upsert(profileMap);
+      // Cache update
+      await _profileBox.put('current_user', user);
       print("ProfileService: Update successful.");
     } catch (e) {
       print("ProfileService: Error updating user: $e");

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'profile_model.dart';
@@ -166,16 +167,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
             CircleAvatar(
               radius: 50,
               backgroundColor: Colors.white,
-              backgroundImage: _user!.photo != null
-                  ? NetworkImage(_user!.photo!)
-                  : null,
-              child: _user!.photo == null
-                  ? Icon(
+              child: _user!.photo != null
+                  ? ClipOval(
+                      child: CachedNetworkImage(
+                        imageUrl: _user!.photo!,
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => const CircularProgressIndicator(),
+                        errorWidget: (context, url, error) => Icon(
+                            Icons.person,
+                            size: 50,
+                            color: Colors.green.shade800,
+                        ),
+                      ),
+                    )
+                  : Icon(
                       Icons.person,
                       size: 50,
                       color: Colors.green.shade800,
-                    )
-                  : null,
+                    ),
             ),
             const SizedBox(height: 16),
             Text(

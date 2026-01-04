@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:hive_flutter/hive_flutter.dart'; // Import Hive Flutter
+import 'modules/challenges/challenge_model.dart'; // Import ChallengeModel
+import 'modules/challenges/challenge_adapter.dart'; // Import Adapter
+import 'modules/profile/profile_model.dart'; // Import ProfileModel
+import 'modules/profile/profile_adapter.dart'; // Import ProfileAdapter
 import 'screens/AuthChoiceScreen.dart';
 import 'pages/home_page.dart';
 import 'services/auth_service.dart';
@@ -9,6 +14,17 @@ Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
     print("DEBUG: Flutter Binding Initialized");
+
+    // Initialize Hive
+    print("DEBUG: Initializing Hive...");
+    await Hive.initFlutter();
+    Hive.registerAdapter(ChallengeAdapter());
+    Hive.registerAdapter(ProfileAdapter());
+    await Hive.openBox<ChallengeModel>('daily_challenges');
+    await Hive.openBox<ChallengeModel>('weekly_challenges');
+    await Hive.openBox<ProfileModel>('user_profile_box'); // Box for profile
+    await Hive.openBox('active_challenges'); // For state persistence
+    print("DEBUG: Hive Initialized");
 
     // Initialize Supabase
     print("DEBUG: Initializing Supabase...");

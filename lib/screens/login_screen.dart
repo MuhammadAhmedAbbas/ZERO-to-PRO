@@ -88,7 +88,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Login")),
-      body: Padding(
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -131,6 +135,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   : const Text("Login"),
             ),
           ],
+        ),
+      ),
+          ),
         ),
       ),
     );

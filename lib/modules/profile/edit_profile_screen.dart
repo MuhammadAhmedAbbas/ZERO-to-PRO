@@ -16,7 +16,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _photoController = TextEditingController();
+  // final _photoController = TextEditingController(); // Removed in favor of upload
   final ProfileService _profileService = ProfileService();
   bool _isLoading = false;
 
@@ -26,7 +26,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (widget.user != null) {
       _nameController.text = widget.user!.name;
       _emailController.text = widget.user!.email;
-      _photoController.text = widget.user!.photo ?? '';
     }
   }
 
@@ -34,9 +33,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _photoController.dispose();
+    // _photoController.dispose();
     super.dispose();
   }
+
+
 
   Future<void> _saveProfile() async {
     if (_formKey.currentState!.validate()) {
@@ -46,9 +47,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         id: widget.user?.id,
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        photo: _photoController.text.trim().isEmpty
-            ? null
-            : _photoController.text.trim(),
+        photo: widget.user?.photo, // Keep existing photo
         xp: widget.user?.xp ?? 0,
         level: widget.user?.level ?? 1,
       );
@@ -90,45 +89,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Profile Picture Preview
-              Center(
-                child: Stack(
-                  children: [
-                    CircleAvatar(
-                      radius: 60,
-                      backgroundColor: Colors.green.shade200,
-                      backgroundImage: _photoController.text.isNotEmpty
-                          ? NetworkImage(_photoController.text)
-                          : null,
-                      child: _photoController.text.isEmpty
-                          ? Icon(
-                              Icons.person,
-                              size: 60,
-                              color: Colors.green.shade800,
-                            )
-                          : null,
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade700,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: const Icon(
-                          Icons.camera_alt,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ],
+              // Profile Picture Preview Removed
+              if (widget.user?.photo != null)
+                Center(
+                  child: CircleAvatar(
+                    radius: 50,
+                    backgroundColor: Colors.green.shade200,
+                    backgroundImage: NetworkImage(widget.user!.photo!),
+                  ),
                 ),
-              ),
+              if (widget.user?.photo != null) const SizedBox(height: 32),
               const SizedBox(height: 32),
               
               // Name Field
@@ -185,29 +155,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               const SizedBox(height: 16),
               
+              /* 
+              // Removed URL Field
               // Photo URL Field
               TextFormField(
                 controller: _photoController,
-                decoration: InputDecoration(
-                  labelText: 'Profile Picture URL (Optional)',
-                  labelStyle: GoogleFonts.poppins(),
-                  prefixIcon: Icon(Icons.image, color: Colors.green.shade700),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.green.shade700, width: 2),
-                  ),
-                  helperText: 'Enter a URL for your profile picture',
-                  helperStyle: GoogleFonts.poppins(fontSize: 12),
-                ),
-                style: GoogleFonts.poppins(),
-                keyboardType: TextInputType.url,
-                onChanged: (value) {
-                  setState(() {}); // Refresh to update preview
-                },
-              ),
+                ...
+              ), 
+              */
               const SizedBox(height: 32),
               
               // Save Button

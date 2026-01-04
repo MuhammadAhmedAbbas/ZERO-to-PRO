@@ -87,7 +87,11 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Signup")),
-      body: Padding(
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -142,6 +146,9 @@ class _SignupScreenState extends State<SignupScreen> {
                   : const Text("Sign Up"),
             ),
           ],
+        ),
+      ),
+          ),
         ),
       ),
     );
