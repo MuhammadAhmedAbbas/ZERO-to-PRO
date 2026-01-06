@@ -45,7 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SnackBar(
         content: Text(
           'Dark mode setting saved. Restart app to apply.',
-          style: GoogleFonts.poppins(),
+          style: GoogleFonts.openSans(),
         ),
         backgroundColor: Colors.green.shade700,
       ),
@@ -63,22 +63,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           'Clear All Data',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
         ),
         content: Text(
           'This will delete all your progress, challenges, and profile data from the cloud. This action cannot be undone.',
-          style: GoogleFonts.poppins(),
+          style: GoogleFonts.openSans(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel', style: GoogleFonts.poppins()),
+            child: Text('Cancel', style: GoogleFonts.openSans()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               'Clear Data',
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.openSans(color: Colors.red),
             ),
           ),
         ],
@@ -107,7 +107,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SnackBar(
               content: Text(
                 'All data cleared successfully',
-                style: GoogleFonts.poppins(),
+                style: GoogleFonts.openSans(),
               ),
               backgroundColor: Colors.green.shade700,
             ),
@@ -129,22 +129,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           'Logout',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
         ),
         content: Text(
           'Are you sure you want to logout?',
-          style: GoogleFonts.poppins(),
+          style: GoogleFonts.openSans(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel', style: GoogleFonts.poppins()),
+            child: Text('Cancel', style: GoogleFonts.openSans()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               'Logout',
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.openSans(color: Colors.red),
             ),
           ),
         ],
@@ -163,7 +163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SnackBar(
               content: Text(
                 'Error logging out: $e',
-                style: GoogleFonts.poppins(),
+                style: GoogleFonts.openSans(),
               ),
               backgroundColor: Colors.red.shade700,
             ),
@@ -180,12 +180,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(
           "Settings",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
         ),
         backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
         elevation: 0,
       ),
-      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
+      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.grey.shade50,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -237,18 +237,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       builder: (context) => AlertDialog(
                         title: Text(
                           'About',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.montserrat(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         content: Text(
                           'Football Training Academy\n\nVersion 1.0.0\n\nA comprehensive training app for football enthusiasts to improve their skills through tutorials, challenges, and progress tracking.',
-                          style: GoogleFonts.poppins(),
+                          style: GoogleFonts.openSans(),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: Text('OK', style: GoogleFonts.poppins()),
+                            child: Text('OK', style: GoogleFonts.openSans()),
                           ),
                         ],
                       ),
@@ -265,12 +265,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.only(bottom: 12, top: 8),
       child: Text(
         title,
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.montserrat(
           fontSize: 16,
           fontWeight: FontWeight.bold,
           color: Theme.of(context).brightness == Brightness.dark 
               ? Colors.white 
-              : Colors.green.shade800,
+              : Colors.black87,
         ),
       ),
     );
@@ -306,17 +306,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         title: Text(
           title,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.montserrat(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: isDarkMode ? Colors.white : Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.openSans(
             fontSize: 12,
-            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.black54,
           ),
         ),
         value: value,
@@ -357,10 +357,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         title: Text(
           'Language',
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.montserrat(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: isDarkMode ? Colors.white : Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
         subtitle: Text(
@@ -369,9 +369,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 orElse: () => languages[0],
               )['name']
               as String,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.openSans(
             fontSize: 12,
-            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.black54,
           ),
         ),
         children: languages.map((lang) {
@@ -379,10 +379,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListTile(
             title: Text(
               lang['name'] as String,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.openSans(
                 color: isSelected
                     ? (isDarkMode ? Colors.greenAccent : Colors.green.shade700)
-                    : (isDarkMode ? Colors.white : Colors.green.shade900),
+                    : (isDarkMode ? Colors.white : Colors.black87),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -432,19 +432,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         title: Text(
           title,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.montserrat(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: isDestructive 
                 ? Colors.red.shade700 
-                : (isDarkMode ? Colors.white : Colors.green.shade900),
+                : (isDarkMode ? Colors.white : Colors.black87),
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.openSans(
             fontSize: 12,
-            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.black54,
           ),
         ),
         trailing: Icon(
@@ -486,17 +486,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         title: Text(
           title,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.montserrat(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: isDarkMode ? Colors.white : Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.openSans(
             fontSize: 12,
-            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.black54,
           ),
         ),
         trailing: Icon(

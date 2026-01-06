@@ -40,7 +40,7 @@ class AuthService {
         throw Exception('Sign up failed: No user returned');
       }
     } catch (e) {
-      throw Exception('An error occurred during sign up: $e');
+      rethrow;
     }
   }
 
@@ -58,13 +58,23 @@ class AuthService {
         throw Exception('Sign in failed');
       }
     } catch (e) {
-      throw Exception('An error occurred during sign in: $e');
+      rethrow;
     }
   }
 
   // Sign out
   Future<void> signOut() async {
     await Supabase.instance.client.auth.signOut();
+  }
+
+  // Password Reset
+  Future<void> resetPassword(String email) async {
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(email);
+    } catch (e) {
+      // Re-throw to handle in UI
+      throw Exception('Failed to send password reset email: $e');
+    }
   }
 
   bool get isLoggedIn => Supabase.instance.client.auth.currentUser != null;

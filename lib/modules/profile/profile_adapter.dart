@@ -16,6 +16,8 @@ class ProfileAdapter extends TypeAdapter<ProfileModel> {
       name: fields[1] as String,
       email: fields[2] as String,
       photo: fields[3] as String?,
+      phoneNumber: fields[6] as String?,
+      country: fields[7] as String?,
       xp: fields[4] as int,
       level: fields[5] as int,
     );
@@ -24,7 +26,7 @@ class ProfileAdapter extends TypeAdapter<ProfileModel> {
   @override
   void write(BinaryWriter writer, ProfileModel obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -36,7 +38,11 @@ class ProfileAdapter extends TypeAdapter<ProfileModel> {
       ..writeByte(4)
       ..write(obj.xp)
       ..writeByte(5)
-      ..write(obj.level);
+      ..write(obj.level)
+      ..writeByte(6)
+      ..write(obj.phoneNumber)
+      ..writeByte(7)
+      ..write(obj.country);
   }
 
   @override

@@ -44,22 +44,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           'Logout',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
         ),
         content: Text(
           'Are you sure you want to logout?',
-          style: GoogleFonts.poppins(),
+          style: GoogleFonts.openSans(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel', style: GoogleFonts.poppins()),
+            child: Text('Cancel', style: GoogleFonts.openSans()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               'Logout',
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.openSans(color: Colors.red),
             ),
           ),
         ],
@@ -78,16 +78,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context); // Added to access theme.primaryColor
     return Scaffold(
       appBar: AppBar(
         title: Text(
           "Profile",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade800,
+        backgroundColor: Colors.transparent, // Glass effect
         elevation: 0,
+        iconTheme: IconThemeData(color: theme.primaryColor),
       ),
-      backgroundColor: isDarkMode ? const Color(0xFF0F1A15) : Colors.green.shade50,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      extendBodyBehindAppBar: true,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _user == null
@@ -100,9 +103,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 16),
                       Text(
                         "No profile found",
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.openSans(
                           fontSize: 18,
-                          color: Colors.green.shade600,
+                          color: isDarkMode ? Colors.green.shade400 : Colors.green.shade600,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -121,7 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         child: Text(
                           'Create Profile',
-                          style: GoogleFonts.poppins(),
+                          style: GoogleFonts.openSans(),
                         ),
                       ),
                     ],
@@ -191,7 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             Text(
               _user!.name,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.montserrat(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -200,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 4),
             Text(
               _user!.email,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.openSans(
                 fontSize: 14,
                 color: Colors.white70,
               ),
@@ -224,7 +227,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(width: 6),
                       Text(
                         'Level ${_user!.level}',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.montserrat(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -249,7 +252,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(width: 6),
                       Text(
                         '${_user!.xp} XP',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.montserrat(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -284,10 +287,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             Text(
               'Statistics',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.montserrat(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: isDarkMode ? Colors.white : Colors.green.shade900,
+                color: isDarkMode ? Colors.white : Colors.black87,
               ),
             ),
             const SizedBox(height: 16),
@@ -320,7 +323,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             Text(
               'Progress to Level ${_user!.level + 1}',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.openSans(
                 fontSize: 14,
                 color: Colors.green.shade700,
               ),
@@ -340,7 +343,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 4),
             Text(
               '${_user!.xpProgress} / ${_user!.xpForNextLevel} XP',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.openSans(
                 fontSize: 12,
                 color: Colors.green.shade600,
               ),
@@ -358,17 +361,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 8),
         Text(
           value,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.montserrat(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: isDarkMode ? Colors.white : Colors.green.shade900,
+            color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
         Text(
           label,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: isDarkMode ? Colors.white70 : Colors.green.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.black54,
           ),
         ),
       ],
@@ -449,12 +452,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         title: Text(
           label,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.montserrat(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: isDestructive
                 ? Colors.red.shade700
-                : (isDarkMode ? Colors.white : Colors.green.shade900),
+                : (isDarkMode ? Colors.white : Colors.black87),
           ),
         ),
         trailing: Icon(

@@ -4,7 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'challenge_repository.dart';
 import 'challenge_model.dart';
 import '../profile/profile_service.dart';
-import '../ar/ar_training_screen.dart';
+import '../profile/profile_service.dart';
 
 class ChallengesScreen extends StatefulWidget {
   const ChallengesScreen({super.key});
@@ -294,12 +294,9 @@ class _ChallengesScreenState extends State<ChallengesScreen>
                                    setState(() {
                                        _challengeRepository.setChallengeInProgress(challenge.title);
                                    });
-                                   if (challenge.category == 'AR') {
-                                     Navigator.push(
-                                       context,
-                                       MaterialPageRoute(builder: (context) => const ARTrainingScreen()),
-                                     );
-                                   } 
+                                   setState(() {
+                                       _challengeRepository.setChallengeInProgress(challenge.title);
+                                   });
                                    // Note: No snackbar needed if the text updates immediately, but we can keep it if desired.
                                 },
                             style: ElevatedButton.styleFrom(

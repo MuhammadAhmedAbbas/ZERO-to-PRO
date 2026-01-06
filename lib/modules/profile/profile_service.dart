@@ -71,6 +71,8 @@ class ProfileService {
       'name': user.name,
       'email': user.email,
       'photo': user.photo,
+      'country': user.country,
+      'phone_number': user.phoneNumber,
       'xp': user.xp,
       'level': user.level,
       // 'id': user.id // Don't send local ID to Supabase unless it's the primary key there (usually BigInt identity)
@@ -83,6 +85,18 @@ class ProfileService {
       print("ProfileService: Update successful.");
     } catch (e) {
       print("ProfileService: Error updating user: $e");
+    }
+  }
+
+  Future<void> changePassword(String newPassword) async {
+    try {
+      await _supabase.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      print("ProfileService: Password updated successfully.");
+    } catch (e) {
+      print("ProfileService: Error updating password: $e");
+      throw Exception('Failed to update password: $e');
     }
   }
 

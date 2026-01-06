@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart'; // Add GoogleFonts import
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart'; // Import Hive Flutter
 import 'modules/challenges/challenge_model.dart'; // Import ChallengeModel
@@ -39,6 +40,21 @@ Future<void> main() async {
   } catch (e, stack) {
     print("CRITICAL ERROR during startup: $e");
     print(stack);
+    runApp(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                "Startup Error:\n$e\n\n$stack",
+                style: const TextStyle(color: Colors.red, fontSize: 16),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -49,30 +65,139 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = ThemeProvider();
 
+    // Tech Theme Colors
+    const primaryColor = Color(0xFF00FF88); // Neon Green
+    const backgroundColor = Color(0xFF0F1A15); // Deep Dark Green/Black
+    const cardColor = Color(0xFF15251F);
+    const textColor = Colors.white;
+
     return ListenableBuilder(
       listenable: themeProvider,
       builder: (context, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Football Training App',
+          themeMode: themeProvider.themeMode, // Dynamic Theme Mode
+          
+          // LIGHT THEME (Modern Minimal)
           theme: ThemeData(
-            primarySwatch: Colors.green,
             useMaterial3: true,
             brightness: Brightness.light,
-          ),
-          darkTheme: ThemeData(
-            primarySwatch: Colors.green,
-            useMaterial3: true,
-            brightness: Brightness.dark,
-            // Midnight Green Background
-            scaffoldBackgroundColor: const Color(0xFF0F1A15),
-            cardColor: const Color(0xFF1A2C24),
+            primaryColor: primaryColor,
+            scaffoldBackgroundColor: const Color(0xFFF5F5F5), // Light Grey/White
+            colorScheme: const ColorScheme.light(
+              primary: primaryColor,
+              secondary: primaryColor,
+              surface: Colors.white,
+              background: Color(0xFFF5F5F5),
+            ),
             appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF0F1A15),
+              backgroundColor: Colors.white,
               elevation: 0,
+              iconTheme: IconThemeData(color: primaryColor),
+              titleTextStyle: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+            textTheme: TextTheme(
+              bodyLarge: GoogleFonts.openSans(color: Colors.black87),
+              bodyMedium: GoogleFonts.openSans(color: Colors.black54),
+              titleLarge: GoogleFonts.montserrat(color: Colors.black, fontWeight: FontWeight.bold),
+              titleMedium: GoogleFonts.montserrat(color: Colors.black87, fontWeight: FontWeight.bold),
+            ),
+            cardTheme: CardThemeData(
+              color: Colors.white,
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: Colors.grey.withOpacity(0.1)),
+              ),
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 3,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                textStyle: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
+              ),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              filled: true,
+              fillColor: Colors.grey.shade100,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: primaryColor),
+              ),
+              labelStyle: GoogleFonts.montserrat(color: Colors.grey.shade600),
             ),
           ),
-          themeMode: themeProvider.themeMode,
+
+          // DARK THEME (Modern Tech)
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.dark,
+            primaryColor: primaryColor,
+            scaffoldBackgroundColor: backgroundColor,
+            colorScheme: const ColorScheme.dark(
+              primary: primaryColor,
+              secondary: primaryColor,
+              surface: cardColor,
+              background: backgroundColor,
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: backgroundColor,
+              elevation: 0,
+              iconTheme: IconThemeData(color: primaryColor),
+            ),
+            textTheme: TextTheme(
+              bodyLarge: GoogleFonts.openSans(color: textColor),
+              bodyMedium: GoogleFonts.openSans(color: textColor.withOpacity(0.8)),
+              titleLarge: GoogleFonts.montserrat(color: primaryColor, fontWeight: FontWeight.bold),
+              titleMedium: GoogleFonts.montserrat(color: textColor, fontWeight: FontWeight.bold),
+            ),
+            cardTheme: CardThemeData(
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: primaryColor.withOpacity(0.2)),
+              ),
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                foregroundColor: Colors.black,
+                elevation: 5,
+                shadowColor: primaryColor.withOpacity(0.5),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                textStyle: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
+              ),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              filled: true,
+              fillColor: Colors.black.withOpacity(0.3),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: primaryColor),
+              ),
+              labelStyle: GoogleFonts.montserrat(color: Colors.grey),
+            ),
+          ),
+          
           home: const AuthWrapper(),
         );
       },
@@ -158,25 +283,41 @@ class _LandingPageState extends State<LandingPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF0F1A15),
       body: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.green.shade800, Colors.green.shade400],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+          gradient: RadialGradient(
+            colors: [
+              const Color(0xFF00FF88).withOpacity(0.1), 
+              const Color(0xFF0F1A15)
+            ],
+            radius: 1.5,
+            center: Alignment.center,
           ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Animated Ball Drop
+            // Animated Ball Drop with Glow
             AnimatedBuilder(
               animation: _animation,
               builder: (context, child) {
                 return Align(
                   alignment: Alignment(0, -1 + 2 * _animation.value),
-                  child: child,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF00FF88).withOpacity(0.6),
+                          blurRadius: 30,
+                          spreadRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: child,
+                  ),
                 );
               },
               child: const Icon(
@@ -189,12 +330,25 @@ class _LandingPageState extends State<LandingPage>
             const SizedBox(height: 20),
 
             // App Name
-            const Text(
-              'Football Training App',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
+            Text(
+              'ZERO TO PRO',
+              style: GoogleFonts.montserrat(
+                color: const Color(0xFF00FF88),
+                fontSize: 32,
                 fontWeight: FontWeight.bold,
+                letterSpacing: 2,
+                shadows: [
+                  Shadow(color: const Color(0xFF00FF88).withOpacity(0.5), blurRadius: 10),
+                ]
+              ),
+              textAlign: TextAlign.center,
+            ),
+             Text(
+              'FOOTBALL ACADEMY',
+              style: GoogleFonts.montserrat(
+                color: Colors.white,
+                fontSize: 16,
+                letterSpacing: 4,
               ),
               textAlign: TextAlign.center,
             ),
@@ -202,27 +356,45 @@ class _LandingPageState extends State<LandingPage>
             const SizedBox(height: 50),
 
             // Get Started Button
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const AuthChoiceScreen(),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00FF88).withOpacity(0.4),
+                    blurRadius: 15,
+                    offset: const Offset(0, 5)
+                  )
+                ]
+              ),
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AuthChoiceScreen(),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00FF88),
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 60,
+                    vertical: 20,
                   ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.green,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 50,
-                  vertical: 15,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                child: Text(
+                  'INITIALIZE',
+                  style: GoogleFonts.montserrat(
+                    fontSize: 18, 
+                    fontWeight: FontWeight.bold
+                  )
                 ),
               ),
-              child: const Text('Get Started', style: TextStyle(fontSize: 18)),
             ),
           ],
         ),
